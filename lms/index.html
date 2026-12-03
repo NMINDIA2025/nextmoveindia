@@ -1393,6 +1393,7 @@ function libFamily(){
   if(before.length)h+='<div class="card" style="margin-bottom:14px"><div class="hd"><h3>✅ Earlier days</h3></div>'+before.map(([d,b])=>'<details class="dd"><summary><span class="day-n" style="--dc:'+DAYCOL[(d-1)%6]+'">Day '+d+'</span> '+esc(b.title)+'</summary>'+(b.secs?'<div class="secs" style="margin-top:10px">'+b.secs+'</div>':'<div class="sm muted" style="margin-top:8px">No material on this day.</div>')+'</details>').join('')+'</div>';
   const after=[];for(let d=day+1;d<=N;d++){const b=dayBlock(course,d);if(b.secs||dayRow(course,d)||asgFor(course,d).length)after.push([d,b])}
   if(after.length)h+='<div class="card" style="margin-bottom:14px"><div class="hd"><h3>🔒 Coming up</h3></div>'+after.map(([d,b])=>'<div class="li lockd" style="cursor:default"><span class="day-n" style="--dc:#b9b2c7">Day '+d+'</span><div class="grow"><b>'+esc(b.title)+'</b><span class="sm muted">Opens after Day '+(d-1)+' class</span></div><span>🔒</span></div>').join('')+'</div>';
+  if(!after.length)h+='<div class="card sm muted" style="margin-bottom:14px;text-align:center">🔒 The next day opens after today’s class is completed. One day at a time keeps learning fun!</div>';
   const loose=D('materials').filter(m=>m.purpose==='course'&&!m.day_no&&(m.course_name===course||!m.course_name));
   if(loose.length)h+='<div class="card"><div class="hd"><h3>📎 Extra resources</h3></div>'+loose.map(m=>matItem(m,false)).join('')+'</div>';
   return h;
