@@ -1199,11 +1199,37 @@ VIEWS.classes=()=>{
      +(fu.length?'<div class="ev fu" onclick="S.ui.leadMode=\'list\';go(\'leads\')">📞 '+fu.length+' follow-up'+(fu.length>1?'s':'')+'</div>':'')+'</div>';}
   return '<div class="row" style="margin-bottom:12px"><div class="seg"><button onclick="S.ui.weekOff=(S.ui.weekOff||0)-1;render()">‹</button><button onclick="S.ui.weekOff=0;render()">Today</button><button onclick="S.ui.weekOff=(S.ui.weekOff||0)+1;render()">›</button></div><b>'+fmtDate(ws)+' – '+fmtDate(addDays(ws,6))+'</b><div class="spacer"></div>'+tb+(canEdit('classes')?'<button class="btn pri" onclick="addRecord(\'classes\')">＋ Class</button>':'')+'</div><div class="cal">'+days+'</div><div class="sm muted" style="margin-top:8px"><span class="sync">⇄ Two-way</span> Classes also live in the “LMS Classes” tab of your Google Sheet.</div>';
 };
+function classMatCard(c){
+  const mats=classMats(c.id),ex=c.kind==='demo'?'':'';
+  return '<div class="card" style="margin-bottom:12px"><b>📎 Class material</b><div class="sm muted" style="margin:4px 0 8px">Slides, PPT, PDF or links you will share while teaching this class.</div>'
+   +(mats.length?mats.map(m=>'<div class="li" style="cursor:default"><div class="grow"><b>'+esc(m.title)+'</b><span class="sm muted">'+esc(titleCase(m.kind||'link'))+'</span></div><button class="btn sm pink" onclick="openMat(\''+m.id+'\')">Open</button><button class="btn sm" onclick="detachClassMat(\''+c.id+'\',\''+m.id+'\')">Remove</button></div>').join(''):'<div class="sm muted" style="margin-bottom:6px">Nothing added yet.</div>')
+   +'<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><input id="cmT" placeholder="Title (e.g. Day 3 slides)" style="flex:1;min-width:140px"><input id="cmU" placeholder="Paste Google Slides / Drive / YouTube link" style="flex:2;min-width:200px"><button class="btn sm pri" onclick="classAddLink(\''+c.id+'\')">＋ Add link</button></div>'
+   +'<div class="sm" style="margin:10px 0 4px"><b>…or upload a file</b> <span class="muted">(PPT, PDF, video — up to 50 MB)</span></div><input type="file" id="cmF" onchange="classAddFile(\''+c.id+'\')"></div>';
+}
+async function classNewMat(payload,cid){
+  const c=byId('classes',cid)||{};
+  const {data,error}=await sb.from('materials').insert(Object.assign({published:false,purpose:c.kind==='demo'?'demo':'course',course_name:c.course_name||null,sort_order:0},payload)).select().maybeSingle();
+  if(error||!data){toast('Could not save material: '+(error?error.message:'no permission')+(/row-level|permission/i.test(error&&error.message||'')?' — ask the admin to run phase18_class_materials.sql':''),6000);return}
+  if(await attachMat(cid,data.id)){await loadAll(true);toast('Added to this class ✓');openClass(cid)}
+  else toast('Saved to the Library, but could not attach to this class — ask the admin to run phase18_class_materials.sql',6000);
+}
+async function classAddLink(cid){const t=$('cmT').value.trim(),u=$('cmU').value.trim();if(!u){toast('Paste the link first');return}await classNewMat({title:t||'Teaching link',kind:/\.(pptx?|key)$|presentation/i.test(u)?'slides':'link',url:safeUrl(u)},cid)}
+async function classAddFile(cid){
+  const f=$('cmF').files[0];if(!f)return;
+  if(f.size>52428800){toast('File is over 50 MB — please add it as a Drive link instead',5000);return}
+  toast('Uploading…',8000);
+  const path='class/'+cid+'/'+Date.now()+'_'+f.name.replace(/[^A-Za-z0-9._-]+/g,'_');
+  const {error}=await sb.storage.from('materials').upload(path,f,{upsert:false});
+  if(error){toast('Upload failed: '+error.message,6000);return}
+  const ext=(f.name.split('.').pop()||'').toLowerCase();const kind=['mp4','mov','webm'].includes(ext)?'video':ext==='pdf'?'pdf':['ppt','pptx','key'].includes(ext)?'slides':'worksheet';
+  await classNewMat({title:($('cmT').value.trim()||f.name.replace(/\.[^.]+$/,'')),kind,file_path:path,file_name:f.name},cid);
+}
+async function detachClassMat(cid,mid){const {error}=await sb.from('class_materials').delete().eq('class_id',cid).eq('material_id',mid);if(error){toast('Could not remove: '+error.message,5000);return}await loadAll(true);openClass(cid)}
 function openClass(id){
   const c=byId('classes',id);if(!c)return editor('classes',id);
   const att=D('attendance').filter(a=>a.class_id===id);
   const top='<div class="row" style="margin-bottom:12px">'+(c.recording_url?'<a class="btn pink" target="_blank" rel="noopener" href="'+esc(safeUrl(c.recording_url))+'" style="text-decoration:none">▶ Watch recording</a>':'')+(c.meet_link?'<a class="btn pink" target="_blank" rel="noopener" href="'+esc(joinUrl(c.meet_link))+'" style="text-decoration:none">🎥 Join Google Meet</a>':'')+(isStaff()&&S.role!=='counselor'?'<button class="btn" onclick="openAttendance(\''+id+'\')">✅ Attendance ('+att.length+' marked)</button>':'')+'</div>'+(c.meet_link?'<div class="sm muted" style="margin:-6px 0 12px">To join without waiting, open Meet signed in to your registered Google account'+(S.user&&S.user.email?' (<b>'+esc(S.user.email)+'</b>)':'')+'. If Meet asks which account, pick that one.</div>':'');
-  editor('classes',id,null,top+(c.kind==='demo'?demoBriefing(c):''),'');
+  editor('classes',id,null,top+(c.kind==='demo'?demoBriefing(c):'')+(isStaff()?classMatCard(c):''),'');
 }
 VIEWS.attendance=()=>{
   const t=todayStr();
@@ -1285,30 +1311,30 @@ function matCard(m,adm){return '<div class="card"><div class="row" style="flex-w
 
 /* ---------- Staff: Learning Library ---------- */
 function libStaff(){
-  const adm=isAdmin(),tab=S.ui.libTab||'course',courses=courseList();
+  const adm=isAdmin(),canAdd=isStaff(),tab=S.ui.libTab||'course',courses=courseList();
   const cur=pickCourse(courses);
   const nC=D('materials').filter(m=>m.purpose==='course').length,nD=D('materials').filter(m=>m.purpose==='demo').length;
-  const hero='<div class="hero"><div><h2>📚 Learning Library</h2><p>Keep the demo kit in one place, and give every enrolled child their course material day by day.</p></div><div class="row"><span class="b y">'+nD+' demo item'+(nD===1?'':'s')+'</span><span class="b g">'+nC+' course item'+(nC===1?'':'s')+'</span></div></div>';
+  const hero='<div class="hero"><div><h2>📚 Learning Library</h2><p>Keep the demo kit in one place, and give every enrolled child their course material day by day.</p></div><div class="row"><span class="b y">'+nD+' demo item'+(nD===1?'':'s')+'</span><span class="b g">'+nC+' course item'+(nC===1?'':'s')+'</span>'+(canAdd?'<button class="btn pri" onclick="openMatForm(null,{purpose:\''+(tab==='demo'?'demo':'course')+'\',course_name:S.ui.libCourse||\'\'})">＋ Add slides / PPT / link</button>':'')+'</div></div>';
   const seg='<div class="row" style="margin-bottom:14px"><div class="seg">'+[['course','📅 Day-wise course'],['demo','🎁 Demo kit']].concat(adm?[['list','☰ List']]:[]).map(([k,l])=>'<button class="'+(tab===k?'on':'')+'" onclick="S.ui.libTab=\''+k+'\';render()">'+l+'</button>').join('')+'</div></div>';
   if(tab==='list'&&adm)return hero+seg+listView('materials',{noAdd:true,toolbar:''});
-  return hero+seg+(tab==='demo'?libDemo(adm):libCourse(adm,courses,cur));
+  return hero+seg+(tab==='demo'?libDemo(adm,canAdd):libCourse(adm,courses,cur,canAdd));
 }
-function libDemo(adm){
+function libDemo(adm,canAdd){
   const items=D('materials').filter(m=>m.purpose==='demo'),g={};
   items.forEach(m=>{const k=m.course_name||'Any course';(g[k]=g[k]||[]).push(m)});
-  return '<div class="row" style="margin-bottom:12px"><div class="grow sm muted">Everything you use in a <b>demo class</b> — kept apart from the paid course material and never shown to families.</div>'+(adm?'<button class="btn pri" onclick="openMatForm(null,{purpose:\'demo\'})">＋ Add demo material</button>':'')+'</div>'
-   +(Object.keys(g).sort().map(k=>'<h3 class="lh">'+esc(k)+' <span class="b">'+g[k].length+'</span></h3><div class="grid cols3">'+g[k].map(m=>matCard(m,adm)).join('')+'</div>').join('')||'<div class="card empty">No demo material yet.'+(adm?'<br><button class="btn pri" style="margin-top:10px" onclick="openMatForm(null,{purpose:\'demo\'})">＋ Add the first one</button>':'')+'</div>');
+  return '<div class="row" style="margin-bottom:12px"><div class="grow sm muted">Everything you use in a <b>demo class</b> — kept apart from the paid course material and never shown to families.</div>'+(canAdd?'<button class="btn pri" onclick="openMatForm(null,{purpose:\'demo\'})">＋ Add demo material</button>':'')+'</div>'
+   +(Object.keys(g).sort().map(k=>'<h3 class="lh">'+esc(k)+' <span class="b">'+g[k].length+'</span></h3><div class="grid cols3">'+g[k].map(m=>matCard(m,adm)).join('')+'</div>').join('')||'<div class="card empty">No demo material yet.'+(canAdd?'<br><button class="btn pri" style="margin-top:10px" onclick="openMatForm(null,{purpose:\'demo\'})">＋ Add the first one</button>':'')+'</div>');
 }
 function setLibCourse(i){S.ui.libCourse=cn(i);S.ui.libDays=0;render()}
 function courseChips(courses,cur){return '<div class="chips">'+courses.map((c,i)=>'<button class="chip2'+(c===cur?' on':'')+'" onclick="setLibCourse('+i+')">'+esc(c)+'</button>').join('')+'</div>'}
-function libCourse(adm,courses,cur){
+function libCourse(adm,courses,cur,canAdd){
   if(!courses.length)return '<div class="card empty">Add a course under Settings first.</div>';
   const ci=courses.indexOf(cur),N=Math.max(maxDay(cur),S.ui.libDays||8),kids=D('students').filter(s=>s.course_name===cur);
   let h=courseChips(courses,cur)+'<div class="sm muted" style="margin:0 0 12px">'+kids.length+' enrolled child'+(kids.length===1?'':'ren')+' follow this plan. Each child sees a day only after they reach it.</div>';
   for(let d=1;d<=N;d++){
     const info=dayRow(cur,d),col=DAYCOL[(d-1)%DAYCOL.length],as=asgFor(cur,d);
     h+='<div class="day" style="--dc:'+col+'"><div class="day-h"><div class="day-n">Day '+d+'</div><div class="grow"><b>'+esc((info&&info.emoji?info.emoji+' ':'')+((info&&info.title)||'Day '+d))+'</b>'+(info&&info.goal?'<div class="sm muted">'+esc(info.goal)+'</div>':(adm?'<div class="sm muted">Add a title and goal for this day →</div>':''))+'</div>'+(adm?'<button class="btn sm" onclick="openDayForm('+ci+','+d+')">✎ Day details</button>':'')+'</div>'
-     +'<div class="secs">'+SECTIONS.map(([k,ic,l])=>{const ms=matsFor(cur,d,k);return '<div class="sec"><div class="sec-h"><span>'+ic+' '+l+'</span>'+(adm?'<button class="sec-add" title="Add material" onclick="openMatFor('+ci+','+d+',\''+k+'\')">＋</button>':'')+'</div>'+(ms.map(m=>matItem(m,adm)).join('')||'<div class="sm muted sec-e">Nothing yet</div>')+'</div>'}).join('')+'</div>'
+     +'<div class="secs">'+SECTIONS.map(([k,ic,l])=>{const ms=matsFor(cur,d,k);return '<div class="sec"><div class="sec-h"><span>'+ic+' '+l+'</span>'+(canAdd?'<button class="sec-add" title="Add material" onclick="openMatFor('+ci+','+d+',\''+k+'\')">＋</button>':'')+'</div>'+(ms.map(m=>matItem(m,adm)).join('')||'<div class="sm muted sec-e">Nothing yet</div>')+'</div>'}).join('')+'</div>'
      +'<div class="chrow"><span class="sm" style="font-weight:800">🎬 Video challenge</span>'+(as.map(a=>{const n=D('submissions').filter(x=>x.assignment_id===a.id).length;return '<span class="mi chal" onclick="editChallenge(\''+a.id+'\')"><b>'+esc(a.title)+'</b><span class="b bl">'+n+'/'+kids.length+' sent</span></span>'}).join('')||'<span class="sm muted">None yet</span>')+(canEdit('assignments')?'<button class="btn sm" onclick="addChallenge('+ci+','+d+')">＋ Challenge</button>':'')+'</div></div>';
   }
   h+='<div class="row" style="margin:6px 0 16px"><button class="btn" onclick="S.ui.libDays='+(N+4)+';render()">＋ Show 4 more days</button></div>';
