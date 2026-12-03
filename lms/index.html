@@ -1030,7 +1030,15 @@ function demoClassOf(id){return D('classes').find(c=>c.lead_id===id&&c.kind==='d
 const WD=['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 function classMats(cid){return D('class_materials').filter(x=>x.class_id===cid).map(x=>byId('materials',x.material_id)||D('materials').find(m=>m.id===x.material_id)).filter(Boolean)}
 async function matUrl(m){if(m.file_path){const {data,error}=await sb.storage.from('materials').createSignedUrl(m.file_path,3600);if(error){toast('Could not open file: '+error.message,4000);return ''}return data.signedUrl}return safeUrl(m.url)}
-async function openMat(id){const m=D('materials').find(x=>x.id===id);if(!m)return;const u=await matUrl(m);if(u)window.open(u,'_blank','noopener')}
+function lessonHtml(t){let h='',ul=false;const end=()=>{if(ul){h+='</ul>';ul=false}};
+  String(t||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l){end();return}
+    if(/^## /.test(l)){end();h+='<h3 style="margin:16px 0 6px">'+esc(l.slice(3))+'</h3>';return}
+    if(/^[-•] /.test(l)){if(!ul){h+='<ul style="margin:4px 0 4px 18px;padding:0">';ul=true}h+='<li style="margin:3px 0">'+esc(l.slice(2))+'</li>';return}
+    end();h+='<p style="margin:6px 0">'+esc(l)+'</p>'});end();return h}
+async function openMat(id){const m=D('materials').find(x=>x.id===id);if(!m)return;
+  if(!m.file_path&&!safeUrl(m.url)&&m.description){
+    openDrawer('<div class="dh"><div><div class="sm muted">'+esc([titleCase(m.kind),m.age_group&&('Ages '+m.age_group),m.day_no&&('Day '+m.day_no)].filter(Boolean).join(' · '))+'</div><h2>'+esc(m.title)+'</h2></div><button class="btn sm" onclick="closeDrawer()">✕</button></div><div class="card" style="line-height:1.55">'+lessonHtml(m.description)+'</div>');return}
+  const u=await matUrl(m);if(u)window.open(u,'_blank','noopener')}
 async function openDemoPlanner(id,tries){
   tries=tries||0;S.curPlanner=id;await loadAll(true);
   const l=byId('leads',id);if(!l)return;
@@ -1273,7 +1281,7 @@ function matsFor(course,d,sec){return D('materials').filter(m=>m.purpose==='cour
 function asgFor(course,d){return D('assignments').filter(a=>a.course_name===course&&Number(a.day_no)===d)}
 function maxDay(course){let m=0;D('materials').forEach(x=>{if(x.purpose==='course'&&x.course_name===course&&x.day_no)m=Math.max(m,Number(x.day_no))});D('assignments').forEach(x=>{if(x.course_name===course&&x.day_no)m=Math.max(m,Number(x.day_no))});D('course_days').forEach(x=>{if(x.course_name===course)m=Math.max(m,Number(x.day_no))});return m}
 function matItem(m,adm){return '<div class="mi" onclick="openMat(\''+m.id+'\')"><span>'+(KIND_ICON[m.kind]||'🔗')+'</span><span class="mi-t">'+esc(m.title)+'</span>'+(m.published?'':'<span class="b">Hidden</span>')+(adm?'<button class="mi-ed" title="Edit" onclick="event.stopPropagation();openMatForm(\''+m.id+'\')">✎</button>':'')+'</div>'}
-function matCard(m,adm){return '<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="font-size:26px">'+(KIND_ICON[m.kind]||'🔗')+'</div><div class="grow"><b>'+esc(m.title)+'</b><div class="sm muted">'+esc([titleCase(m.kind),m.age_group&&('Ages '+m.age_group),m.language].filter(Boolean).join(' · '))+'</div></div>'+(m.published?'':'<span class="b">Hidden</span>')+'</div>'+(m.description?'<p class="sm" style="margin:10px 0 0">'+esc(m.description)+'</p>':'')+'<div class="row" style="margin-top:12px"><button class="btn sm pri" onclick="openMat(\''+m.id+'\')">Open</button>'+(adm?'<button class="btn sm" onclick="openMatForm(\''+m.id+'\')">✎ Edit</button>':'')+'</div></div>'}
+function matCard(m,adm){return '<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="font-size:26px">'+(KIND_ICON[m.kind]||'🔗')+'</div><div class="grow"><b>'+esc(m.title)+'</b><div class="sm muted">'+esc([titleCase(m.kind),m.age_group&&('Ages '+m.age_group),m.language].filter(Boolean).join(' · '))+'</div></div>'+(m.published?'':'<span class="b">Hidden</span>')+'</div>'+(m.description?'<p class="sm" style="margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">'+esc(String(m.description).replace(/^## .*$/mg,'').replace(/\s+/g,' ').trim())+'</p>':'')+'<div class="row" style="margin-top:12px"><button class="btn sm pri" onclick="openMat(\''+m.id+'\')">Open</button>'+(adm?'<button class="btn sm" onclick="openMatForm(\''+m.id+'\')">✎ Edit</button>':'')+'</div></div>'}
 
 /* ---------- Staff: Learning Library ---------- */
 function libStaff(){
