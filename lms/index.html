@@ -265,6 +265,16 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 /* ================= Helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const hm=v=>v?String(v).slice(0,5):'';
+const t12f=v=>{const m=String(v||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return '';let h=+m[1];const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m[2]+' '+ap};
+function fuState(l){
+  const d=l.next_follow_up;if(!d)return 'none';const t=todayStr(),tm=hm(l.next_follow_up_time);
+  if(d<t)return 'over';
+  if(d===t){if(!tm)return 'today';const n=nowHM();if(tm<n)return 'over';const m1=(+tm.slice(0,2))*60+(+tm.slice(3)),m0=(+n.slice(0,2))*60+(+n.slice(3));return m1-m0<=120?'now':'today'}
+  if(d===addDays(t,1))return 'tomorrow';if(d<=addDays(t,7))return 'week';return 'later'}
+const fuKey=l=>(l.next_follow_up||'9999-99-99')+' '+(hm(l.next_follow_up_time)||'23:59');
+const fuLabel=l=>l.next_follow_up?fmtDate(l.next_follow_up)+(l.next_follow_up_time?' · '+t12f(l.next_follow_up_time):''):'';
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function fmtDate(v){if(!v)return '—';const d=new Date(String(v).length<=10?v+'T00:00:00':v);return isNaN(d)?esc(v):d.toLocaleDateString('en-IN',d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'})}
@@ -326,7 +336,7 @@ const ENT={
    {k:'child_name',l:'Child name'},{k:'child_age',l:'Child age'},
    {k:'email',l:'Email'},{k:'city',l:'City'},
    {k:'interested_course',l:'Course interested in',t:'course'},{k:'status',l:'Status',t:'sel',o:LEAD_ST.map(x=>[x[0],x[1]]),def:'new'},
-   {k:'assigned_to',l:'Assigned counselor',t:'staff',adminOnly:true},{k:'next_follow_up',l:'Next follow-up',t:'date'},
+   {k:'assigned_to',l:'Assigned counselor',t:'staff',adminOnly:true},{k:'next_follow_up',l:'Next follow-up date',t:'date'},{k:'next_follow_up_time',l:'Follow-up time',t:'time',p20:1},
    {k:'demo_date',l:'Demo date',ph:'2026-10-25'},{k:'demo_time',l:'Demo time',ph:'5:00 PM'},
    {k:'lost_reason',l:'Reason (if lost)',w:1},{k:'notes',l:'Notes (private)',t:'area',w:1}],
   cols:[{k:'parent_name',l:'Parent'},{k:'child_name',l:'Child',f:r=>esc(r.child_name||'—')+(r.child_age?' <span class="muted sm">· '+esc(r.child_age)+'</span>':'')},{k:'phone',l:'Phone'},{k:'interested_course',l:'Course'},{k:'status',l:'Status',f:r=>bd(r.status,LEAD_COLOR[r.status])},{k:'next_follow_up',l:'Follow-up',f:r=>fmtDate(r.next_follow_up)},{k:'created_at',l:'Received',f:r=>fmtDate(r.created_at)}],
@@ -363,8 +373,8 @@ const ENT={
  tasks:{label:'Task',plural:'Tasks',tab:'LMS Tasks',order:'due_date',asc:true,
   title:r=>r.title||'Task',
   fields:[{k:'title',l:'Task',req:1,w:1},{k:'priority',l:'Priority',t:'sel',o:[['low','Low'],['normal','Normal'],['high','High']],def:'normal'},{k:'status',l:'Status',t:'sel',o:[['todo','To do'],['doing','In progress'],['done','Done']],def:'todo'},
-   {k:'due_date',l:'Due date',t:'date'},{k:'assignee_id',l:'Assigned to',t:'staff'},{k:'description',l:'Details',t:'area',w:1}],
-  cols:[{k:'title',l:'Task'},{k:'priority',l:'Priority',f:r=>bd(r.priority)},{k:'status',l:'Status',f:r=>bd(r.status)},{k:'due_date',l:'Due',f:r=>{const late=r.due_date&&r.due_date<todayStr()&&r.status!=='done';return (late?'<span style="color:var(--red);font-weight:800">':'<span>')+fmtDate(r.due_date)+'</span>'}},{k:'assignee_name',l:'Assigned to'}],
+   {k:'due_date',l:'Due date',t:'date'},{k:'due_time',l:'Due time',t:'time',p20:1},{k:'assignee_id',l:'Assigned to',t:'staff'},{k:'description',l:'Details',t:'area',w:1}],
+  cols:[{k:'title',l:'Task'},{k:'priority',l:'Priority',f:r=>bd(r.priority)},{k:'status',l:'Status',f:r=>bd(r.status)},{k:'due_date',l:'Due',f:r=>{const late=r.due_date&&r.due_date<todayStr()&&r.status!=='done';return (late?'<span style="color:var(--red);font-weight:800">':'<span>')+fmtDate(r.due_date)+(r.due_time?' · '+t12f(r.due_time):'')+'</span>'}},{k:'assignee_name',l:'Assigned to'}],
   filter:{k:'status',o:[['todo','To do'],['doing','In progress'],['done','Done']]}},
  assignments:{label:'Assignment',plural:'Assignments',tab:'LMS Assignments',order:'due_date',asc:false,
   title:r=>r.title||'Assignment',
@@ -458,11 +468,13 @@ function fieldHTML(f,r,ro){
   else if(f.t==='area')inner='<textarea data-k="'+f.k+'" rows="3"'+dis+'>'+esc(v)+'</textarea>';
   else if(f.t==='bool')inner='<select data-k="'+f.k+'" data-bool="1"'+dis+'><option value="true"'+(v===true||v==='true'?' selected':'')+'>Yes</option><option value="false"'+(v===false||v==='false'?' selected':'')+'>No</option></select>';
   else if(f.t==='date')inner='<input type="date" data-k="'+f.k+'" value="'+esc(v)+'"'+dis+'>';
+  else if(f.t==='time')inner='<input type="time" data-k="'+f.k+'" value="'+esc(hm(v))+'"'+dis+'>';
   else if(f.t==='num')inner='<input type="number" step="any" data-k="'+f.k+'" value="'+esc(v)+'"'+dis+'>';
   else inner='<input data-k="'+f.k+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'"'+dis+'>';
   return '<label class="'+(f.w?'full':'')+'"><span>'+esc(f.l)+(f.req?' *':'')+'</span>'+inner+'</label>';
 }
-function fieldsOf(ent){return ENT[ent].fields.filter(f=>!f.p13||P13())}
+const P20=ent=>{const m=D(ent==='tasks'?'tasks':'leads');return m.length?('next_follow_up_time' in m[0]||'due_time' in m[0]):false};
+function fieldsOf(ent){return ENT[ent].fields.filter(f=>(!f.p13||P13())&&(!f.p20||P20(ent)))}
 function collect(ent){
   const e=ENT[ent],p={};
   for(const f of fieldsOf(ent)){
@@ -553,12 +565,12 @@ function openRecord(ent,id){
 <script>
 /* ================= Navigation ================= */
 const NAV={
- admin:[['Today'],['dashboard','⌂','Today'],['leads','🎯','Leads'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['Teaching'],['students','🎓','Students'],['teachers','👩‍🏫','Teachers'],['classes','📅','Classes'],['schedules','🗓','Timetables'],['attendance','✅','Attendance'],['assignments','🎬','Challenges'],['materials','📚','Library'],['Money & tasks'],['payments','₹','Payments'],['tasks','☑','Tasks'],['Settings',1],['team','🔑','Logins & Access'],['sync','⇄','Google Sheet']],
- counselor:[['Today'],['dashboard','⌂','Today'],['leads','🎯','My Leads'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['classes','📅','Classes'],['tasks','☑','Tasks'],['materials','📚','Library']],
- teacher:[['Today'],['dashboard','⌂','Today'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['leads','🎯','My Leads'],['classes','📅','My Classes'],['schedules','🗓','My Courses'],['attendance','✅','Attendance'],['assignments','🎬','Challenges'],['students','🎓','Students'],['materials','📚','Library'],['tasks','☑','Tasks']],
+ admin:[['Today'],['dashboard','⌂','Today'],['leads','🎯','Leads'],['followups','📞','Follow-ups'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['Teaching'],['students','🎓','Students'],['teachers','👩‍🏫','Teachers'],['classes','📅','Classes'],['schedules','🗓','Timetables'],['attendance','✅','Attendance'],['assignments','🎬','Challenges'],['materials','📚','Library'],['Money & tasks'],['payments','₹','Payments'],['tasks','☑','Tasks'],['Settings',1],['team','🔑','Logins & Access'],['sync','⇄','Google Sheet']],
+ counselor:[['Today'],['dashboard','⌂','Today'],['leads','🎯','My Leads'],['followups','📞','Follow-ups'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['classes','📅','Classes'],['tasks','☑','Tasks'],['materials','📚','Library']],
+ teacher:[['Today'],['dashboard','⌂','Today'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['leads','🎯','My Leads'],['followups','📞','Follow-ups'],['classes','📅','My Classes'],['schedules','🗓','My Courses'],['attendance','✅','Attendance'],['assignments','🎬','Challenges'],['students','🎓','Students'],['materials','📚','Library'],['tasks','☑','Tasks']],
  parent:[['Learning'],['dashboard','⌂','Home'],['classes','📅','Classes & Recordings'],['assignments','🎬','Challenges'],['materials','🗺','Learning Path'],['payments','₹','Payments']],
  student:[['Learning'],['dashboard','⌂','Home'],['classes','📅','Classes & Recordings'],['assignments','🎬','Challenges'],['materials','🗺','Learning Path']]};
-const SUBS={reminders:'Parents get an email before every demo and class — and WhatsApp in one tap',demodesk:'Pick a demo, call the parent, confirm the time, run it, record the result',schedules:'Lock days and times for a whole course — classes, Calendar and Meet are created for you',dashboard:'Everything that needs you today',leads:'From enquiry to enrolment',students:'Every learner, their progress and payments',classes:'Timetable, demos and workshops',assignments:'Day-wise video challenges, stars and feedback',attendance:'Mark who attended — progress updates automatically',materials:'Demo kit and day-by-day course material',tasks:'Keep the team on track',payments:'Fees and dues',teachers:'Your teaching team',team:'Who can sign in, and what they can do',sync:'How the Google Sheet and the LMS stay in step'};
+const SUBS={followups:'Every call that is due — in time order, so nobody is called late',reminders:'Parents get an email before every demo and class — and WhatsApp in one tap',demodesk:'Pick a demo, call the parent, confirm the time, run it, record the result',schedules:'Lock days and times for a whole course — classes, Calendar and Meet are created for you',dashboard:'Everything that needs you today',leads:'From enquiry to enrolment',students:'Every learner, their progress and payments',classes:'Timetable, demos and workshops',assignments:'Day-wise video challenges, stars and feedback',attendance:'Mark who attended — progress updates automatically',materials:'Demo kit and day-by-day course material',tasks:'Keep the team on track',payments:'Fees and dues',teachers:'Your teaching team',team:'Who can sign in, and what they can do',sync:'How the Google Sheet and the LMS stay in step'};
 function myNav(){return NAV[S.role]||NAV.student}
 function navHeaderActive(items,idx){return false}
 function renderNav(){
@@ -585,6 +597,7 @@ function updateBadges(){
   if(!S.loaded)return;
   const t=todayStr();
   if(S.role==='admin'||S.role==='counselor')set('leads',D('leads').filter(l=>l.status==='new').length);
+  if(S.role!=='parent'&&S.role!=='student')set('followups',D('leads').filter(l=>!['enrolled','not_interested','not_reachable'].includes(l.status)&&['over','now'].includes(fuState(l))).length);
   set('tasks',D('tasks').filter(x=>x.status!=='done'&&x.due_date&&x.due_date<=t).length);
   if(S.role!=='counselor')set('demodesk',D('classes').filter(c=>c.kind==='demo'&&demoOverdue(c)).length);
 }
@@ -605,7 +618,7 @@ function classLI(c){return '<div class="li" onclick="openClass(\''+c.id+'\')"><d
 function leadLI(l){return '<div class="li" onclick="openLead(\''+l.id+'\')"><div class="grow"><b>'+esc(l.parent_name||l.phone||'Lead')+'</b><span class="sm muted">'+esc((l.child_name||'')+(l.child_age?' · '+l.child_age:'')+(l.interested_course?' · '+l.interested_course:''))+'</span></div><div style="text-align:right">'+bd(l.status,LEAD_COLOR[l.status])+'<span class="sm muted">'+(l.next_follow_up?'follow-up '+fmtDate(l.next_follow_up):'')+'</span></div></div>'}
 function taskLI(t){return '<div class="li" onclick="editor(\'tasks\',\''+t.id+'\')"><input type="checkbox" style="width:auto" '+(t.status==='done'?'checked':'')+' onclick="event.stopPropagation();toggleTask(\''+t.id+'\',this.checked)"><div class="grow"><b>'+esc(t.title)+'</b><span class="sm muted">'+esc(t.assignee_name||'')+'</span></div>'+bd(t.priority)+'<span class="sm">'+fmtDate(t.due_date)+'</span></div>'}
 async function toggleTask(id,done){await saveRecord('tasks',id,{status:done?'done':'todo'});render()}
-function dueLeads(){const t=todayStr();return D('leads').filter(l=>l.next_follow_up&&l.next_follow_up<=t&&!['enrolled','not_interested'].includes(l.status)).sort((a,b)=>a.next_follow_up>b.next_follow_up?1:-1)}
+function dueLeads(){const t=todayStr();return D('leads').filter(l=>l.next_follow_up&&l.next_follow_up<=t&&!['enrolled','not_interested','not_reachable'].includes(l.status)).sort((a,b)=>fuKey(a)>fuKey(b)?1:-1)}
 function greeting(){const h=new Date().getHours();return T('Good morning').replace('Good morning',h<12?'Good morning':h<17?'Good afternoon':'Good evening')}
 
 
@@ -670,8 +683,8 @@ function dashboardAdmin(){
   +'<div class="card"><div class="hd"><h3>☑ '+T('Open tasks')+'</h3><button class="btn sm" onclick="go(\'tasks\')">Board</button></div>'+(openT.slice(0,5).map(taskLI).join('')||'<div class="empty">No open tasks.</div>')+'</div>'
   +'</div></div>';
 }
-function leadsToCall(){const t=todayStr();return D('leads').filter(l=>['new','contacted','interested','call_back_later','follow_up'].includes(l.status)).sort((a,b)=>(a.next_follow_up||'0').localeCompare(b.next_follow_up||'0'))}
-function leadCallLI(l){const late=l.next_follow_up&&l.next_follow_up<=todayStr();return '<div class="li" onclick="openLead(\''+l.id+'\')"><div class="grow"><b>'+esc(l.parent_name||l.phone||'Lead')+'</b><span class="sm muted">'+esc([l.child_name,l.interested_course,LEAD_LABEL[l.status]].filter(Boolean).join(' • '))+'</span></div>'+(late?'<span class="b r">⏰ due</span>':'')+(l.phone?'<a class="btn sm" href="tel:'+esc(l.phone)+'" onclick="event.stopPropagation()" style="text-decoration:none">📞</a>':'')+'<a class="btn sm wa" target="_blank" rel="noopener" href="'+waLink(l.phone,l.parent_name,l.child_name)+'" onclick="event.stopPropagation()" style="text-decoration:none">💬</a></div>'}
+function leadsToCall(){return D('leads').filter(l=>['new','contacted','interested','call_back_later','follow_up','demo_scheduled','demo_rescheduled','demo_completed'].includes(l.status)).sort((a,b)=>(a.next_follow_up?fuKey(a):'0').localeCompare(b.next_follow_up?fuKey(b):'0'))}
+function leadCallLI(l){const late=['over','now','today'].includes(fuState(l));return '<div class="li" onclick="openLead(\''+l.id+'\')"><div class="grow"><b>'+esc(l.parent_name||l.phone||'Lead')+'</b><span class="sm muted">'+esc([l.child_name,l.interested_course,LEAD_LABEL[l.status]].filter(Boolean).join(' • '))+'</span></div>'+(l.next_follow_up?'<span class="b '+(late?'r':'bl')+'">'+(late?'⏰ ':'')+fuLabel(l)+'</span>':'')+(l.phone?'<a class="btn sm" href="tel:'+esc(l.phone)+'" onclick="event.stopPropagation()" style="text-decoration:none">📞</a>':'')+'<a class="btn sm wa" target="_blank" rel="noopener" href="'+waLink(l.phone,l.parent_name,l.child_name)+'" onclick="event.stopPropagation()" style="text-decoration:none">💬</a></div>'}
 function dashboardTeacher(){
   const demos=D('classes').filter(c=>c.kind==='demo'&&c.status==='scheduled').sort((x,y)=>String(x.class_date||'9').localeCompare(String(y.class_date||'9')));
   const t=todayStr(),todays=D('classes').filter(c=>c.class_date===t&&c.status!=='cancelled');
@@ -790,8 +803,8 @@ async function doBulkAssign(){
 function ownerName(id){const p=D('profiles').find(x=>x.id===id);return p?(p.full_name||p.email||'Staff').split(' ')[0]:'Assigned'}
 async function assignLead(id,v){const ok=await saveRecord('leads',id,{assigned_to:v||null});if(ok){toast(v?'Assigned to '+ownerName(v)+' — a call task was added for them':'Unassigned');openLead(id)}}
 function leadCard(l){
-  const fu=l.next_follow_up,late=fu&&fu<=todayStr();
-  return '<div class="kcard" draggable="true" ondragstart="dragStart(event,\''+l.id+'\')" ondragend="this.classList.remove(\'dragging\')" onclick="openLead(\''+l.id+'\')"><b>'+esc(l.parent_name||l.phone||'Lead')+'</b><div class="sm muted">'+esc((l.child_name||'—')+(l.child_age?' · '+l.child_age:''))+'</div>'+(l.interested_course?'<div class="sm">'+esc(l.interested_course)+'</div>':'')+'<div class="row" style="margin-top:6px;gap:6px">'+(fu?'<span class="b '+(late?'r':'bl')+'">'+(late?'⏰ ':'')+fmtDate(fu)+'</span>':'')+(l.demo_date?'<span class="b p">Demo '+esc(l.demo_date)+'</span>':'')+(isAdmin()?'<span class="b '+(l.assigned_to?'':'o')+'">'+esc(l.assigned_to?ownerName(l.assigned_to):'Unassigned')+'</span>':'')+'</div></div>';
+  const fu=l.next_follow_up,late=fuState(l)==='over';
+  return '<div class="kcard" draggable="true" ondragstart="dragStart(event,\''+l.id+'\')" ondragend="this.classList.remove(\'dragging\')" onclick="openLead(\''+l.id+'\')"><b>'+esc(l.parent_name||l.phone||'Lead')+'</b><div class="sm muted">'+esc((l.child_name||'—')+(l.child_age?' · '+l.child_age:''))+'</div>'+(l.interested_course?'<div class="sm">'+esc(l.interested_course)+'</div>':'')+'<div class="row" style="margin-top:6px;gap:6px">'+(fu?'<span class="b '+(late?'r':'bl')+'">'+(late?'⏰ ':'')+fmtDate(fu)+(l.next_follow_up_time?' · '+t12f(l.next_follow_up_time):'')+'</span>':'')+(l.demo_date?'<span class="b p">Demo '+esc(l.demo_date)+'</span>':'')+(isAdmin()?'<span class="b '+(l.assigned_to?'':'o')+'">'+esc(l.assigned_to?ownerName(l.assigned_to):'Unassigned')+'</span>':'')+'</div></div>';
 }
 VIEWS.dashboard=()=>S.role==='teacher'?dashboardTeacher():isFamily()?dashboardFamily():dashboardAdmin();
 VIEWS.leads=()=>{
@@ -813,7 +826,7 @@ async function openLead(id){
   const dc=id?D('classes').filter(c=>c.lead_id===id&&c.status==='scheduled')[0]:null;
   const demoBox=dc?'<div class="card" style="background:#fff8f2;margin-bottom:12px"><b>🎥 Demo class</b><div class="sm muted" style="margin:4px 0 8px">'+(dc.class_date&&dc.class_time?'On the Calendar: '+fmtDate(dc.class_date)+' · '+esc(dc.class_time)+(dc.teacher_name?' · '+esc(dc.teacher_name):' · <b>no teacher picked yet</b>'):'Time not confirmed yet — add the demo date and time below.')+'</div><div class="row">'+(dc.meet_link?'<a class="btn sm pink" target="_blank" rel="noopener" href="'+esc(joinUrl(dc.meet_link))+'" style="text-decoration:none">▶ Open Meet link</a><button class="btn sm" onclick="navigator.clipboard.writeText(\''+esc(safeUrl(dc.meet_link))+'\').then(()=>toast(\'Meet link copied ✓\'))">📋 Copy link</button>':'<span class="sm muted">Meet link is being created…</span>')+'<button class="btn sm" onclick="closeDrawer();openClass(\''+dc.id+'\')">Choose teacher / edit class</button><button class="btn sm pri" onclick="openDemoPlanner(\''+id+'\')">🕒 Schedule &amp; share</button>'+demoActs(dc)+'</div>'+shareBar(id,dc.id)+'</div>':'';
   const assignBox=id&&isAdmin()?'<div class="card" style="margin-bottom:12px"><b>👤 Assigned to</b><div class="row" style="margin-top:6px"><select class="grow" onchange="assignLead(\''+id+'\',this.value)"><option value="">Unassigned</option>'+staffList().map(p=>'<option value="'+esc(p.id)+'"'+(r.assigned_to===p.id?' selected':'')+'>'+esc((p.full_name||p.email)+' ('+p.role+')')+'</option>').join('')+'</select></div><div class="sm muted" style="margin-top:4px">They see this lead with phone number, can call or WhatsApp, and update the status. A "call" task is added for them.</div></div>':'';
-  const logBox=id?'<div class="card" style="margin-bottom:12px;border-color:#ffd9b8"><b>📞 Log this call</b><div class="row" style="margin:8px 0"><select id="lgOut" class="grow" onchange="lgDef()">'+OUTCOMES.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select><input type="date" id="lgNext" value="'+esc(r.next_follow_up&&r.next_follow_up>=todayStr()?r.next_follow_up:addDays(todayStr(),2))+'" title="Next follow-up"></div><textarea id="lgNote" rows="2" placeholder="What was said? (parent\'s concern, budget, best time to call…)"></textarea><div class="act" style="margin-top:8px"><button class="btn pri" onclick="logCall(\''+id+'\')">Save call</button><span class="sm muted">Next follow-up date is saved on the lead.</span></div></div>':'';
+  const logBox=id?'<div class="card" style="margin-bottom:12px;border-color:#ffd9b8"><b>📞 Log this call</b><div class="row" style="margin:8px 0"><select id="lgOut" class="grow" onchange="lgDef()">'+OUTCOMES.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select><input type="date" id="lgNext" value="'+esc(r.next_follow_up&&r.next_follow_up>=todayStr()?r.next_follow_up:addDays(todayStr(),2))+'" title="Next follow-up"><input type="time" id="lgTime" title="Time of the next call" style="width:auto"></div><textarea id="lgNote" rows="2" placeholder="What was said? (parent\'s concern, budget, best time to call…)"></textarea><div class="act" style="margin-top:8px"><button class="btn pri" onclick="logCall(\''+id+'\')">Save call</button><span class="sm muted">Next follow-up date &amp; time are saved on the lead and as a task.</span></div></div>':'';
   const bottom=id?'<div style="margin-top:16px"><b class="sm">Timeline</b><div class="tl" id="leadHist">Loading…</div></div>':'';
   editor('leads',id,null,assignBox+chips+demoBox+contact+logBox,bottom);
   if(id)loadTimeline(id);
@@ -831,6 +844,7 @@ async function logCall(id){
   const out=$('lgOut').value,nx=$('lgNext').value,note=$('lgNote').value.trim();
   if(!['not_interested','wrong_number','note'].includes(out)&&!nx){toast('Choose the next follow-up date');return}
   const row={lead_id:id,actor_id:S.user.id,kind:out==='sent_message'?'whatsapp':out==='note'?'note':'call',outcome:out,note:note||null,next_follow_up:nx||null};
+  if(nx&&$('lgTime')&&$('lgTime').value&&P20('leads'))row.next_follow_up_time=$('lgTime').value;
   const {error}=await sb.from('lead_activities').insert(row);
   if(error){toast('Could not save: '+error.message+(/does not exist/.test(error.message)&&isAdmin()?' — run phase9_followup_control.sql first':''),6000);return}
   const l=byId('leads',id);
@@ -1281,7 +1295,7 @@ VIEWS.tasks=()=>{
   const tb='<div class="seg"><button class="'+(m==='board'?'on':'')+'" onclick="S.ui.taskMode=\'board\';render()">'+T('Board')+'</button><button class="'+(m==='list'?'on':'')+'" onclick="S.ui.taskMode=\'list\';render()">'+T('List')+'</button></div>';
   if(m==='list')return listView('tasks',{toolbar:tb});
   return '<div class="row" style="margin-bottom:12px"><div class="spacer"></div>'+tb+'<button class="btn pri" onclick="addRecord(\'tasks\')">＋ '+T('Add')+' task</button></div>'
-   +kanban('tasks','status',[['todo','To do'],['doing','In progress'],['done','Done']],t=>'<div class="kcard" draggable="true" ondragstart="dragStart(event,\''+t.id+'\')" ondragend="this.classList.remove(\'dragging\')" onclick="editor(\'tasks\',\''+t.id+'\')"><b>'+esc(t.title)+'</b><div class="row" style="margin-top:6px;gap:6px">'+bd(t.priority)+(t.due_date?'<span class="b '+(t.due_date<todayStr()&&t.status!=='done'?'r':'bl')+'">'+fmtDate(t.due_date)+'</span>':'')+(t.assignee_name?'<span class="sm muted">'+esc(t.assignee_name)+'</span>':'')+'</div></div>')
+   +kanban('tasks','status',[['todo','To do'],['doing','In progress'],['done','Done']],t=>'<div class="kcard" draggable="true" ondragstart="dragStart(event,\''+t.id+'\')" ondragend="this.classList.remove(\'dragging\')" onclick="editor(\'tasks\',\''+t.id+'\')"><b>'+esc(t.title)+'</b><div class="row" style="margin-top:6px;gap:6px">'+bd(t.priority)+(t.due_date?'<span class="b '+(t.due_date<todayStr()&&t.status!=='done'?'r':'bl')+'">'+fmtDate(t.due_date)+(t.due_time?' · '+t12f(t.due_time):'')+'</span>':'')+(t.assignee_name?'<span class="sm muted">'+esc(t.assignee_name)+'</span>':'')+'</div></div>')
    +'<div class="sm muted"><span class="sync">⇄ Two-way</span> Tasks are also in the “LMS Tasks” tab of your Google Sheet.</div>';
 };
 const KIND_ICON={video:'🎬',pdf:'📄',worksheet:'📝',slides:'📽',quiz:'❓',game:'🎮',link:'🔗'};
@@ -1614,6 +1628,38 @@ VIEWS.reminders=()=>{
     h+='<div class="card"><div class="hd"><h3>📨 Recent emails</h3></div>'+(log.length?log.map(r=>{const c=byId('classes',r.class_id)||{};return '<div class="li" style="cursor:default"><div class="t">'+fmtDT(r.sent_at||r.claimed_at)+'</div><div class="grow"><b>'+esc(c.title||'Class')+'</b><span class="sm muted">'+esc(r.to_email||'')+' · '+(r.kind==='hour_before'?'1 hour before':'1 day before')+(r.error?' · '+esc(r.error):'')+'</span></div><span class="b '+(r.status==='sent'?'g':r.status==='failed'?'r':'y')+'">'+esc(r.status)+'</span></div>'}).join(''):'<div class="empty">No emails sent yet. They appear here once the sender is running.</div>')+'</div>';
   }
   return h;
+};
+
+/* ================= Follow-ups (phase 20) ================= */
+const FU_TABS=[['over','⏰ Overdue'],['now','🔥 Next 2 hours'],['today','Today'],['tomorrow','Tomorrow'],['week','Next 7 days'],['none','No date set'],['all','All open']];
+const FU_CLOSED=['enrolled','not_interested','not_reachable'];
+function fuInTab(l,tab){const st=fuState(l);
+  if(tab==='all')return true;if(tab==='none')return st==='none';
+  if(tab==='over')return st==='over';if(tab==='now')return st==='now';
+  if(tab==='today')return l.next_follow_up===todayStr();
+  if(tab==='tomorrow')return st==='tomorrow';if(tab==='week')return st==='tomorrow'||st==='week';return false}
+async function fuSnooze(id,days){const l=byId('leads',id);if(!l)return;const row={next_follow_up:addDays(todayStr(),days)};const ok=await saveRecord('leads',id,row);if(ok){toast('Follow-up moved to '+fmtDate(row.next_follow_up));render()}}
+VIEWS.followups=()=>{
+  const own=S.ui.fuOwner||'';
+  let L=D('leads').filter(l=>!FU_CLOSED.includes(l.status)&&(!own||(own==='none'?!l.assigned_to:l.assigned_to===own)));
+  const cnt=Object.fromEntries(FU_TABS.map(([k])=>[k,L.filter(l=>fuInTab(l,k)).length]));
+  const tab=S.ui.fuTab||(cnt.over?'over':cnt.now?'now':'today');
+  const rows=L.filter(l=>fuInTab(l,tab)).sort((a,b)=>fuKey(a)>fuKey(b)?1:-1);
+  const seg='<div class="seg" style="margin-bottom:12px;flex-wrap:wrap">'+FU_TABS.map(([k,lab])=>'<button class="'+(tab===k?'on':'')+'" onclick="S.ui.fuTab=\''+k+'\';render()">'+lab+' ('+cnt[k]+')</button>').join('')+'</div>';
+  const ownerSel=isAdmin()?'<select style="width:auto;margin-bottom:12px" onchange="S.ui.fuOwner=this.value;render()"><option value="">All owners</option><option value="none"'+(own==='none'?' selected':'')+'>Unassigned</option>'+staffList().map(p=>'<option value="'+esc(p.id)+'"'+(own===p.id?' selected':'')+'>'+esc(p.full_name||p.email)+'</option>').join('')+'</select>':'';
+  const setup=!P20('leads')&&D('leads').length?'<div class="card" style="background:#fff0dc;margin-bottom:14px"><b>One setup step left</b><p class="sm" style="margin:6px 0 0">'+(isAdmin()?'Run <b>phase20_followups.sql</b> in Supabase to switch on follow-up times and automatic follow-up tasks.':'Ask the admin to finish the follow-up setup.')+'</p></div>':'';
+  let lastDay='',h='';
+  rows.forEach(l=>{
+    const st=fuState(l),dc=demoClassOf(l.id),owner=byId('profiles',l.assigned_to);
+    if(tab!=='none'&&l.next_follow_up!==lastDay){lastDay=l.next_follow_up;h+='<h3 style="margin:16px 0 6px">'+(l.next_follow_up===todayStr()?'Today':fmtDate(l.next_follow_up))+'</h3>'}
+    h+='<div class="li" onclick="openLead(\''+l.id+'\')" style="'+(st==='over'?'border-left:4px solid #e0475b':st==='now'?'border-left:4px solid #ff7a1a':'')+'"><div class="t" style="min-width:74px">'+(l.next_follow_up_time?t12f(l.next_follow_up_time):'<span class="muted sm">any time</span>')+'</div>'
+     +'<div class="grow"><b>'+esc(l.parent_name||l.phone||'Lead')+'</b><span class="sm muted">'+esc([l.child_name,l.interested_course].filter(Boolean).join(' · '))+'</span>'
+     +'<div class="row" style="gap:6px;margin-top:4px">'+bd(l.status,LEAD_COLOR[l.status])+(dc&&dc.class_date?'<span class="b p">Demo '+fmtDate(dc.class_date)+(dc.class_time?' · '+esc(dc.class_time):'')+'</span>':'')+(isAdmin()&&owner?'<span class="sm muted">'+esc(owner.full_name||owner.email)+'</span>':'')+(st==='over'?'<span class="b r">overdue</span>':'')+'</div></div>'
+     +(l.phone?'<a class="btn sm" href="tel:'+esc(l.phone)+'" onclick="event.stopPropagation()" style="text-decoration:none">📞 Call</a><a class="btn sm wa" target="_blank" rel="noopener" href="'+waLink(l.phone,l.parent_name,l.child_name)+'" onclick="event.stopPropagation()" style="text-decoration:none">💬</a>':'')
+     +'<button class="btn sm" onclick="event.stopPropagation();openLead(\''+l.id+'\')">Log call</button>'
+     +(l.next_follow_up?'<button class="btn sm" title="Move to tomorrow" onclick="event.stopPropagation();fuSnooze(\''+l.id+'\',1)">⏭</button>':'')+'</div>'});
+  return setup+'<div class="row" style="gap:10px;align-items:flex-start">'+ownerSel+'</div>'+seg+'<div class="card">'+(h||'<div class="empty">'+(tab==='over'?'Nothing overdue 🎉':'No leads here.')+'</div>')+'</div>'
+   +'<div class="sm muted" style="margin-top:8px">After every call, tap <b>Log call</b> and choose the next date and time. A follow-up task is created and kept up to date for you automatically.</div>';
 };
 
 /* ================= Team & access ================= */
