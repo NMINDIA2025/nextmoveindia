@@ -34,3 +34,11 @@ sessions, add sessions, or stop the course. Run **Create Meet links + Calendar e
 4. Every 10 minutes the sheet emails parents about 1 day and again about 1 hour before each demo and class. Settings and a send log are in the LMS under **Reminders**.
 5. Test any time: **Next Move LMS → Send parent reminder emails now**.
 Parents with no email on file are shown in the LMS so staff can use the WhatsApp button.
+
+## Parent booking email, team call alerts, task backup (phase 21)
+- Parents with an email get a "Booked" email as soon as a demo more than 26 hours away is booked, then the usual day-before and hour-before emails.
+- Team members get an email 25 minutes before a timed follow-up call, and a morning list (8:30 AM to 1 PM IST) of today's and overdue calls. Each goes to the lead's assigned owner.
+- Switch each of these on or off in the LMS under Reminders.
+- The **LMS Tasks** tab now has a "Due time" column.
+- A new **LMS Task Backup** tab keeps a permanent copy of every task. It is never emptied: a task deleted in the LMS stays and is marked "deleted in LMS".
+- After pasting the new Code.gs, run **Next Move LMS > 3. Turn on automatic sync** once.
