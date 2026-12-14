@@ -1594,7 +1594,7 @@ async function sendWa(cid){
 }
 async function saveRemSettings(){
   const g=id=>$(id)&&$(id).checked;
-  const row={enabled:g('rmOn'),email_day_before:g('rmDay'),email_hour_before:g('rmHour'),include_demos:g('rmDemo'),include_classes:g('rmCls'),updated_at:new Date().toISOString()};
+  const row={enabled:g('rmOn'),email_day_before:g('rmDay'),email_hour_before:g('rmHour'),include_demos:g('rmDemo'),include_classes:g('rmCls'),...(['email_confirm','staff_soon','staff_digest'].reduce((o,k)=>{const e=document.getElementById('rm_'+k);if(e)o[k]=e.checked;return o},{})),updated_at:new Date().toISOString()};
   const {error}=await sb.from('reminder_settings').update(row).eq('id',1);
   if(error){toast('Could not save: '+error.message,5000);return}
   await loadAll(true);toast('Reminder settings saved ✓');render();
@@ -1608,7 +1608,7 @@ VIEWS.reminders=()=>{
     h+=running?'<div class="card" style="background:#e0f6ec;border-color:#bfe9d6;margin-bottom:14px"><b>✅ Automatic email reminders are running</b><div class="sm muted">Last check '+Math.max(0,Math.round(age))+' min ago. Parents get an email about a day before and again about an hour before every demo and class.</div></div>'
       :'<div class="card" style="background:#fff0dc;margin-bottom:14px"><b>⏳ The reminder sender has not checked in recently</b><div class="sm" style="margin-top:6px">'+(adm?'Open the Google Sheet → paste the latest <b>Code.gs</b> → <b>Next Move LMS → 3. Turn on automatic sync</b> (allow the new email permission). Until then use the WhatsApp buttons below.':'Use the WhatsApp buttons below until it is running.')+'</div></div>';
     if(adm)h+='<div class="card" style="margin-bottom:14px"><div class="hd"><h3>⚙ Reminder settings</h3></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">'
-      +[['rmOn','enabled','Send reminders'],['rmDay','email_day_before','Email about 1 day before'],['rmHour','email_hour_before','Email about 1 hour before'],['rmDemo','include_demos','Include demos'],['rmCls','include_classes','Include course classes']].map(([id,k,l])=>'<label class="li" style="cursor:pointer"><input type="checkbox" id="'+id+'"'+(st[k]?' checked':'')+' onchange="saveRemSettings()"><span class="grow"><b>'+l+'</b></span></label>').join('')+'</div>'
+      +[['rmOn','enabled','Send reminders'],['rmDay','email_day_before','Email about 1 day before'],['rmHour','email_hour_before','Email about 1 hour before'],['rmDemo','include_demos','Include demos'],['rmCls','include_classes','Include course classes']].concat([['rm_email_confirm','email_confirm','Email parents when a demo is booked'],['rm_staff_soon','staff_soon','Email team 25 min before a timed follow-up call'],['rm_staff_digest','staff_digest','Email team a morning list of today\'s and overdue calls']].filter(x=>x[1] in st)).map(([id,k,l])=>'<label class="li" style="cursor:pointer"><input type="checkbox" id="'+id+'"'+(st[k]?' checked':'')+' onchange="saveRemSettings()"><span class="grow"><b>'+l+'</b></span></label>').join('')+'</div>'
       +'<div class="sm muted" style="margin-top:8px">Emails go from your Google account to the parent email saved on the student (or on the lead for demos). Parents with no email are listed below so you can use WhatsApp.</div></div>';
   }
   const lang=S.ui.demoLang||'en';

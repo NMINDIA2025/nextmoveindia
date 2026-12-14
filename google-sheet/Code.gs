@@ -79,7 +79,7 @@ var TABS = {
     ['Description', 'description', true], ['Visible to families', 'published', true, ['TRUE', 'FALSE']], ['Order', 'sort_order', true]] },
   'LMS Tasks': { table: 'tasks', insert: true, cols: [
     ['Task', 'title', true], ['Details', 'description', true], ['Priority', 'priority', true, ['low', 'normal', 'high']],
-    ['Status', 'status', true, ['todo', 'doing', 'done']], ['Due (YYYY-MM-DD)', 'due_date', true],
+    ['Status', 'status', true, ['todo', 'doing', 'done']], ['Due (YYYY-MM-DD)', 'due_date', true], ['Due time (HH:MM)', 'due_time', true],
     ['Assigned to (name)', 'assignee_name', true]] },
   'LMS Payments': { table: 'payments', insert: false, cols: [
     ['Student', 'student_name', false], ['Course', 'course_name', true], ['Package', 'package', true],
@@ -164,6 +164,7 @@ function syncAll() {
         try { mirrorTab_(name); } catch (err) { problems.push(name + ': ' + err.message); }
       });
       if (problems.length) toast_('Some tabs could not refresh. ' + problems[0]);
+      try { backupTasks_(); } catch (err) { toast_('Task backup: ' + err.message); }
     }
   } finally {
     lock.releaseLock();
@@ -369,13 +370,14 @@ function calendarTick() {
 function reminderTick() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(3000)) return;
-  try { sendReminders_(); }
+  try { sendReminders_(); sendStaffAlerts_(); }
   catch (err) { PropertiesService.getScriptProperties().setProperty('REM_LAST_ERROR', String(err.message || err)); }
   finally { lock.releaseLock(); }
 }
 
 function sendRemindersNow() {
   var n = sendReminders_();
+  try { n += sendStaffAlerts_(); } catch (e) { /* older database */ }
   toast_(n ? n + ' reminder email(s) sent.' : 'No reminders are due right now.');
 }
 
@@ -395,6 +397,92 @@ function sendReminders_() {
   return sent;
 }
 
+/* ------------------------------------------------ team follow-up alerts */
+
+function sendStaffAlerts_() {
+  var rows;
+  try { rows = rpc_('sheet_claim_staff_alerts', {}) || []; } catch (e) { return 0; }   // older database: nothing to do
+  var sent = 0;
+  rows.forEach(function (a) {
+    try {
+      var m = staffEmail_(a);
+      MailApp.sendEmail({ to: a.to_email, subject: m.subject, htmlBody: m.html, body: m.text, name: 'Next Move India LMS' });
+      rpc_('sheet_finish_staff_alert', { p_id: a.id, p_ok: true, p_error: null });
+      sent++;
+    } catch (e) {
+      try { rpc_('sheet_finish_staff_alert', { p_id: a.id, p_ok: false, p_error: String(e.message || e) }); } catch (e2) { /* shown next run */ }
+    }
+  });
+  return sent;
+}
+
+function staffEmail_(a) {
+  var items = a.items || [], link = 'https://nextmoveindia.org/lms/#followups';
+  var hello = 'Hello' + (a.to_name ? ' ' + String(a.to_name).split(' ')[0] : '') + ',';
+  var line = function (i) {
+    return (i.time ? i.time + ' ' : '') + (i.overdue ? '(overdue) ' : '') + (i.parent || 'Parent') + (i.child ? ' / ' + i.child : '') + ' - ' + (i.phone || 'no phone') + ' - ' + (i.status || '');
+  };
+  var subject, intro;
+  if (a.kind === 'soon') {
+    var i0 = items[0] || {};
+    subject = 'Call in 25 min: ' + (i0.parent || 'follow-up') + (i0.time ? ' at ' + i0.time : '');
+    intro = 'A follow-up call is due soon.';
+  } else {
+    subject = 'Your follow-up calls today (' + items.length + ')';
+    intro = 'Here are your calls for today and anything overdue.';
+  }
+  var rowsHtml = items.map(function (i) {
+    return '<tr><td style="padding:6px 10px;border-bottom:1px solid #eee">' + esc_(i.time || (i.overdue ? 'overdue' : 'today')) + '</td><td style="padding:6px 10px;border-bottom:1px solid #eee"><b>' + esc_(i.parent || '') + '</b>' + (i.child ? ' / ' + esc_(i.child) : '') + '</td><td style="padding:6px 10px;border-bottom:1px solid #eee">' + esc_(i.phone || '') + '</td><td style="padding:6px 10px;border-bottom:1px solid #eee">' + esc_(i.status || '') + (i.overdue ? ' ⚠️' : '') + '</td></tr>';
+  }).join('');
+  var html = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#2b1d3a"><p>' + esc_(hello) + '</p><p>' + intro + '</p>'
+    + '<table style="border-collapse:collapse;font-size:14px;width:100%">' + rowsHtml + '</table>'
+    + '<p style="margin:20px 0"><a href="' + link + '" style="background:#d9328f;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700">Open Follow-ups</a></p></div>';
+  var text = hello + '\n\n' + intro + '\n\n' + items.map(line).join('\n') + '\n\n' + link;
+  return { subject: subject, html: html, text: text };
+}
+
+/* ------------------------------------------------ task backup tab */
+
+var BACKUP_COLS = ['Task ID', 'Task', 'Lead', 'Assigned to', 'Due date', 'Due time', 'Priority', 'Status', 'Created', 'Last updated', 'Last synced'];
+
+/** Keeps a permanent copy of every task. Never deletes: a task removed in the LMS stays, marked "deleted in LMS". */
+function backupTasks_() {
+  var ss = SpreadsheetApp.getActive(), name = 'LMS Task Backup';
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.getRange(1, 1, 1, BACKUP_COLS.length).setValues([BACKUP_COLS]).setFontWeight('bold').setBackground('#e0f2fe');
+    sheet.setFrozenRows(1);
+    sheet.getRange(2, 1, 5000, BACKUP_COLS.length).setNumberFormat('@');
+    sheet.getRange(1, 1, 5000, BACKUP_COLS.length).protect().setWarningOnly(true).setDescription('Backup written by the LMS - do not edit');
+  }
+  var tasks = rpc_('sheet_table_pull', { p_table: 'tasks' }) || [];
+  var leadName = {};
+  try {
+    (rpc_('sheet_leads_pull', {}) || []).forEach(function (l) {
+      leadName[l.id] = [l.parent_name, l.child_name].filter(Boolean).join(' / ');
+    });
+  } catch (e) { /* names are optional */ }
+  var n = sheet.getLastRow() - 1;
+  var existing = n > 0 ? sheet.getRange(2, 1, n, BACKUP_COLS.length).getValues() : [];
+  var rowOf = {};
+  existing.forEach(function (r, i) { rowOf[r[0]] = i; });
+  var seen = {}, now = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+  var cut = function (v) { return v ? String(v).slice(0, 16).replace('T', ' ') : ''; };
+  var toRow = function (t) {
+    return [t.id, t.title || '', leadName[t.lead_id] || '', t.assignee_name || '', t.due_date || '',
+      t.due_time ? String(t.due_time).slice(0, 5) : '', t.priority || '', t.status || '', cut(t.created_at), cut(t.updated_at), now];
+  };
+  var fresh = [];
+  tasks.forEach(function (t) {
+    seen[t.id] = 1;
+    if (rowOf[t.id] !== undefined) existing[rowOf[t.id]] = toRow(t); else fresh.push(toRow(t));
+  });
+  existing.forEach(function (r) { if (!seen[r[0]] && r[7] !== 'deleted in LMS') { r[7] = 'deleted in LMS'; r[10] = now; } });
+  if (existing.length) sheet.getRange(2, 1, existing.length, BACKUP_COLS.length).setValues(existing);
+  if (fresh.length) sheet.getRange(existing.length + 2, 1, fresh.length, BACKUP_COLS.length).setValues(fresh);
+}
+
 function esc_(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -408,12 +496,12 @@ function when12_(c) {
 }
 
 function reminderEmail_(r) {
-  var w = when12_(r), isDemo = r.cat === 'demo', soon = r.kind === 'hour_before';
+  var w = when12_(r), isDemo = r.cat === 'demo', soon = r.kind === 'hour_before', booked = r.kind === 'confirm';
   var child = r.children || 'your child';
   var what = isDemo ? child + '\'s free demo class' : (r.title || (r.course ? r.course + ' class' : 'Class'));
-  var subject = (soon ? 'Starting soon: ' : 'Reminder: ') + what + ' – ' + w.day + ', ' + w.time + ' IST';
+  var subject = (booked ? 'Booked: ' : soon ? 'Starting soon: ' : 'Reminder: ') + what + ' – ' + w.day + ', ' + w.time + ' IST';
   var hello = 'Hello' + (r.parent ? ' ' + r.parent : '') + ',';
-  var lead = soon ? 'This is a quick reminder that ' + (isDemo ? 'the free demo class' : 'the class') + ' for <b>' + esc_(child) + '</b> starts in about an hour.'
+  var lead = booked ? 'Great news! The free demo class for <b>' + esc_(child) + '</b> is booked. We will send you reminders before it starts.' : soon ? 'This is a quick reminder that ' + (isDemo ? 'the free demo class' : 'the class') + ' for <b>' + esc_(child) + '</b> starts in about an hour.'
                   : 'This is a friendly reminder about ' + (isDemo ? 'the free demo class' : 'the upcoming class') + ' for <b>' + esc_(child) + '</b>.';
   var rows = [['📅 Date', w.day], ['🕒 Time', w.time + ' IST' + (r.duration_min ? ' (' + r.duration_min + ' min)' : '')]];
   if (r.course) rows.push(['📚 Course', r.course]);
@@ -425,7 +513,7 @@ function reminderEmail_(r) {
     ? '<p style="margin:22px 0"><a href="' + esc_(r.meet_link) + '" style="background:#d9328f;color:#fff;text-decoration:none;padding:13px 24px;border-radius:10px;font-weight:700;display:inline-block">▶ Join Google Meet</a></p><p style="font-size:13px;color:#6b5a78">Or open: ' + esc_(r.meet_link) + '</p>'
     : '<p style="margin:18px 0;padding:12px;background:#fff6e5;border-radius:8px">The joining link will be shared with you shortly.</p>';
   var html = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:540px;margin:auto;color:#2b1d3a">'
-    + '<div style="background:#3b1352;color:#fff;padding:18px 22px;border-radius:14px 14px 0 0"><div style="font-size:12px;letter-spacing:.08em;color:#ffd98a">NEXT MOVE INDIA</div><div style="font-size:20px;font-weight:700;margin-top:4px">' + (soon ? 'Starting soon ⏰' : 'Class reminder 🌟') + '</div></div>'
+    + '<div style="background:#3b1352;color:#fff;padding:18px 22px;border-radius:14px 14px 0 0"><div style="font-size:12px;letter-spacing:.08em;color:#ffd98a">NEXT MOVE INDIA</div><div style="font-size:20px;font-weight:700;margin-top:4px">' + (booked ? 'Your demo is booked ✅' : soon ? 'Starting soon ⏰' : 'Class reminder 🌟') + '</div></div>'
     + '<div style="border:1px solid #eadff2;border-top:0;padding:22px;border-radius:0 0 14px 14px">'
     + '<p style="margin:0 0 12px">' + esc_(hello) + '</p><p style="margin:0 0 14px">' + lead + '</p>'
     + '<table style="border-collapse:collapse;font-size:15px">' + table + '</table>' + btn
