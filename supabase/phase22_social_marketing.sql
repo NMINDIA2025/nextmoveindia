@@ -1,0 +1,5 @@
+-- Phase 22: Social marketing module (already applied to the live database on 2026-12-15 as migration
+-- "social_marketing_phase2_foundation"). Kept here for the record. Creates only new social_* tables,
+-- a private token table, a public 'social-media' bucket, admin-only RLS, an audit trigger,
+-- one settings row, two account placeholders and five program-fact rows copied from the website.
+-- Existing LMS tables are not touched.
