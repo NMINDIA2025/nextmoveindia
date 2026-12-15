@@ -1,0 +1,46 @@
+name: Render social media creatives
+
+# Renders images and slideshow videos for posts that are waiting for approval or already approved,
+# then saves them to the public 'social-media' storage bucket in Supabase.
+# Needs ONE repository secret: SUPABASE_SERVICE_ROLE_KEY (Settings > Secrets and variables > Actions).
+# The key stays on GitHub's servers. It is never placed in any web page.
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-render items that already have media (1 = yes)"
+        required: false
+        default: "0"
+  schedule:
+    - cron: "45 2 * * *"   # 08:15 Asia/Kolkata every day
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-social-media
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install fonts and ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y fonts-inter ffmpeg
+      - name: Install renderer
+        working-directory: social
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Render and upload
+        working-directory: social
+        env:
+          SUPABASE_URL: https://qsibsuhejremcbzpmhwt.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          UPLOAD: "1"
+          FORCE: ${{ github.event.inputs.force == '1' && '1' || '' }}
+        run: node render.cjs

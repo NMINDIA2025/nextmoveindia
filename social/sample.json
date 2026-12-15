@@ -1,0 +1,38 @@
+[
+ {
+  "id": "s1",
+  "utm_content": "d01_edu",
+  "format": "ig_carousel",
+  "topic": "5 easy ways",
+  "hook": "Your child understands English but stays quiet? Try these 5 things.",
+  "cta": "Save this post and try one idea today.",
+  "script": "Slide 1: hook. Slide 2: Narrate a small task together in English (cooking, packing a bag). Slide 3: Ask 'what' and 'why' questions instead of yes/no. Slide 4: Let your child finish the sentence before you correct. Slide 5: Retell a picture book in 3 sentences. Slide 6: Save this and try one today."
+ },
+ {
+  "id": "s2",
+  "utm_content": "d01_int",
+  "format": "ig_image",
+  "topic": "Poll shy",
+  "hook": "When does your child go quiet?",
+  "cta": "Comment A, B, C or D.",
+  "caption_instagram": "When does your child go quiet?\n\nA) With relatives\nB) In class\nC) Meeting new children\nD) In front of a group\n\nComment A, B, C or D. There is no wrong answer."
+ },
+ {
+  "id": "s3",
+  "utm_content": "d01_reel",
+  "format": "ig_reel",
+  "topic": "One sentence rule",
+  "hook": "Shy child? Start with just ONE sentence.",
+  "cta": "Save this for tonight's dinner table.",
+  "script": "0-3s: Text on screen: 'Shy child? Start with ONE sentence.' 3-10s: 'Big speeches feel scary. One sentence feels easy.' 10-20s: 'Ask your child to share one sentence about their day. Smile. Say thank you.' 20-27s: 'Next week, make it two. Small steps build confidence.' 27-30s: 'Save this for tonight's dinner table.'"
+ },
+ {
+  "id": "s4",
+  "utm_content": "d02_par",
+  "format": "fb_post",
+  "topic": "Galti",
+  "hook": "Bacha bol raha hai, aur aap har galti sudhaar rahe hain?",
+  "cta": "Comment mein apna tareeka bataiye.",
+  "caption_instagram": "Bacha bol raha hai, aur aap har galti sudhaar rahe hain?\n\nEk chhoti si tarkeeb: pehle poori baat sunein. Phir wahi baat sahi tareeke se dohra dein. Jaise bacha bole 'I goed park', aap kahein 'Oh, you went to the park!'\n\nBacha seekhta bhi hai aur bolna bhi nahi rukta."
+ }
+]

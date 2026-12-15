@@ -1,0 +1,7 @@
+{
+  "name": "nmi-social-renderer",
+  "private": true,
+  "description": "Renders text-led images and slideshow videos for Next Move India social posts",
+  "scripts": { "render": "node render.cjs" },
+  "dependencies": { "playwright": "^1.47.0" }
+}
