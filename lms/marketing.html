@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AI Marketing Control Center</title>
+<style>
+:root{--ink:#1f1530;--muted:#76708a;--line:#ece7f3;--bg:#faf7fc;--card:#fff;--orange:#ff7a1a;--yellow:#ffc72c;--pink:#ff3d8b;--plum:#2a0f3a;--green:#12a36b;--blue:#4d7cff;--red:#e0475b;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--plum);color:#fff;padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1;min-width:200px}
+header a{color:var(--yellow);text-decoration:none;font-size:13px}
+nav{display:flex;gap:6px;padding:10px 20px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+nav button.on{background:linear-gradient(90deg,var(--orange),var(--pink));color:#fff}
+main{padding:20px;max-width:1150px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:0 6px 20px #2a0f3a0d}
+.kpi b{display:block;font-size:26px;margin-top:4px}
+.kpi small,.muted{color:var(--muted)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn.bad{background:#fff;border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:#eee;margin-right:4px}
+.s-draft{background:#eee}.s-pending_approval{background:#fff0c2}.s-approved{background:#d9f5e8}.s-scheduled{background:#dce6ff}.s-published{background:#bff0d8}.s-failed{background:#ffd9de}.s-rejected{background:#e5e0ea}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;max-width:100%}
+textarea{width:100%;min-height:90px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .d{min-height:90px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;font-size:12px}
+.cal .d.today{border-color:var(--orange)}
+.cal .h{font-weight:600;text-align:center;color:var(--muted)}
+.cal .it{display:block;margin-top:3px;padding:2px 5px;border-radius:6px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.warn{background:#fff7e0;border:1px solid var(--yellow);padding:10px 12px;border-radius:10px;margin-bottom:12px}
+#ov{position:fixed;inset:0;background:#2a0f3a88;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:9}
+#ov.on{display:flex}#dlg{background:#fff;border-radius:var(--r);padding:18px;max-width:680px;width:100%}
+label{display:block;font-weight:600;margin-top:10px}
+#gate{max-width:360px;margin:12vh auto;text-align:center}
+@media(max-width:640px){.cal{grid-template-columns:1fr}.cal .h{display:none}}
+</style>
+</head>
+<body>
+<header><h1>NEXT MOVE INDIA &ndash; AI Marketing Control Center</h1><span id="who" class="muted"></span><a href="index.html">&larr; Back to LMS</a></header>
+<div id="gate" style="display:none" class="card"><h3>Admin access only</h3><p id="gmsg" class="muted">Sign in to the LMS first, then reopen this page.</p><a class="btn pri" href="index.html">Go to LMS sign in</a></div>
+<div id="app" style="display:none">
+<nav id="nav"></nav>
+<main id="page">Loading…</main>
+</div>
+<div id="ov"><div id="dlg"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL='https://qsibsuhejremcbzpmhwt.supabase.co';
+const SB_KEY='sb_publishable_xUiOIEr5U88-8DfQorcuWw_siREim5y'; // public publishable key; access is controlled by row level security
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='Asia/Kolkata';
+const FORMATS={ig_reel:'Instagram Reel',ig_carousel:'Instagram carousel',ig_story:'Instagram Story',ig_image:'Instagram image',fb_post:'Facebook post',fb_reel:'Facebook Reel'};
+const STATUSES=['draft','pending_approval','approved','scheduled','published','failed','rejected'];
+const LABEL=s=>s.replace('_',' ').replace(/^./,c=>c.toUpperCase());
+const fmtDT=iso=>iso?new Date(iso).toLocaleString('en-IN',{timeZone:TZ,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not set';
+const ymd=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
+// datetime-local helpers in IST
+const toLocalInput=iso=>{if(!iso)return'';const p=new Date(iso).toLocaleString('sv-SE',{timeZone:TZ}).replace(' ','T');return p.slice(0,16)};
+const fromLocalInput=v=>v?new Date(v+':00+05:30').toISOString():null;
+let S={tab:'dashboard',content:[],queue:[],settings:null,accounts:[],facts:[],analytics:[],logs:[],month:new Date(),filter:''};
+
+function toast(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2a0f3a;color:#fff;padding:10px 16px;border-radius:10px;z-index:99';document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+async function run(p,okMsg){const r=await p;if(r.error){toast('Error: '+r.error.message);throw r.error}if(okMsg)toast(okMsg);return r}
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$('gate').style.display='block';return}
+  const {data:p}=await sb.from('profiles').select('full_name,role,active').eq('id',session.user.id).maybeSingle();
+  if(!p||p.role!=='admin'||p.active===false){$('gate').style.display='block';$('gmsg').textContent='This area is for administrators only.';return}
+  $('who').textContent=p.full_name||session.user.email;
+  $('app').style.display='block';
+  await load();render();
+}
+async function load(){
+  const [c,q,s,a,f,an,l]=await Promise.all([
+    sb.from('social_content').select('*').order('scheduled_at',{ascending:true,nullsFirst:false}).limit(1000),
+    sb.from('social_publish_queue').select('*').order('scheduled_at',{ascending:false}).limit(1000),
+    sb.from('social_automation_settings').select('*').eq('id',1).maybeSingle(),
+    sb.from('social_accounts').select('*').order('platform'),
+    sb.from('social_program_facts').select('*').order('age_min'),
+    sb.from('social_analytics').select('*').limit(5000),
+    sb.from('social_publish_logs').select('*').order('created_at',{ascending:false}).limit(100)]);
+  const bad=[c,q,s,a,f,an,l].find(x=>x.error);
+  if(bad){$('page').innerHTML='<div class="card"><b>Could not load data.</b><p class="muted">'+esc(bad.error.message)+'</p></div>';throw bad.error}
+  S.content=c.data;S.queue=q.data;S.settings=s.data;S.accounts=a.data;S.facts=f.data;S.analytics=an.data;S.logs=l.data;
+}
+const TABS=[['dashboard','Dashboard'],['calendar','Calendar'],['content','Content'],['failed','Failed posts'],['controls','Controls'],['facts','Program facts']];
+function render(){
+  $('nav').innerHTML=TABS.map(([k,v])=>'<button class="'+(S.tab===k?'on':'')+'" onclick="go(\''+k+'\')">'+v+(k==='failed'&&failedQ().length?' ('+failedQ().length+')':'')+'</button>').join('');
+  ({dashboard,calendar,content,failed,controls,facts})[S.tab]();
+}
+function go(t){S.tab=t;render()}
+const failedQ=()=>S.queue.filter(x=>x.status==='failed');
+function statusPill(s){return '<span class="pill s-'+s+'">'+LABEL(s)+'</span>'}
+
+/* ---------- Dashboard ---------- */
+function dashboard(){
+  const today=ymd(new Date());
+  const sched=S.queue.filter(x=>x.status==='queued'&&ymd(x.scheduled_at)===today).length;
+  const pub=S.queue.filter(x=>x.status==='published').length;
+  const pend=S.content.filter(x=>x.status==='pending_approval').length;
+  const A=S.analytics,sum=k=>A.reduce((n,r)=>n+(r[k]||0),0);
+  const has=A.length>0,reach=sum('reach'),eng=sum('likes')+sum('comments')+sum('shares')+sum('saves');
+  const st=S.settings,live=st.automation_enabled&&!st.publishing_paused;
+  const nc=S.accounts.filter(a=>a.connection_status!=='connected').length;
+  const kpi=(l,v,n)=>'<div class="card kpi"><small>'+l+'</small><b>'+v+'</b>'+(n?'<small>'+n+'</small>':'')+'</div>';
+  $('page').innerHTML=
+   (live?'':'<div class="warn"><b>Publishing is OFF.</b> Nothing will be posted until you turn automation on and un-pause publishing in Controls.</div>')+
+   (nc?'<div class="warn"><b>Instagram / Facebook not connected yet.</b> Posts can be prepared and approved, but cannot be published until the Meta connection is set up.</div>':'')+
+   '<div class="grid">'+
+   kpi('Scheduled today',sched)+kpi('Published (all time)',pub)+kpi('Failed',failedQ().length)+kpi('Pending approval',pend)+
+   kpi('Reach',has?reach.toLocaleString('en-IN'):'No data yet')+kpi('Impressions',has?sum('impressions').toLocaleString('en-IN'):'No data yet')+
+   kpi('Engagement rate',has&&reach?(eng/reach*100).toFixed(1)+'%':'No data yet','likes+comments+shares+saves / reach')+
+   kpi('Follower growth','No data yet','needs Meta connection')+
+   kpi('Website visits','Phase 6','from Google Analytics')+kpi('Social media leads','Phase 6','attribution not built yet')+
+   kpi('Demo bookings','Phase 6')+kpi('Admissions','Phase 6')+'</div>'+
+   '<h3>Needs your approval</h3>'+contentTable(S.content.filter(x=>x.status==='pending_approval').slice(0,10),'Nothing waiting for approval.');
+}
+
+/* ---------- Content list ---------- */
+function contentTable(list,empty){
+  if(!list.length)return '<div class="card muted">'+esc(empty||'No content yet.')+'</div>';
+  return '<div class="card" style="overflow:auto"><table><tr><th>Topic</th><th>Format</th><th>When (IST)</th><th>Status</th><th></th></tr>'+
+   list.map(c=>'<tr><td><b>'+esc(c.topic)+'</b><br><span class="muted">'+esc(c.hook||'')+'</span></td><td>'+esc(FORMATS[c.format]||c.format)+'</td><td>'+fmtDT(c.scheduled_at)+'</td><td>'+statusPill(c.status)+'</td><td><button class="btn" onclick="openItem(\''+c.id+'\')">Open</button></td></tr>').join('')+'</table></div>';
+}
+function content(){
+  const list=S.filter?S.content.filter(c=>c.status===S.filter):S.content;
+  $('page').innerHTML='<div class="row"><button class="btn pri" onclick="openItem()">+ New content</button><select onchange="S.filter=this.value;content()"><option value="">All statuses</option>'+STATUSES.map(s=>'<option value="'+s+'"'+(S.filter===s?' selected':'')+'>'+LABEL(s)+'</option>').join('')+'</select><span class="muted">'+list.length+' items</span></div>'+contentTable(list,'No content yet. Use "New content" to add a draft. The 30-day generator arrives in Phase 3.');
+}
+
+/* ---------- Calendar ---------- */
+function calendar(){
+  const m=S.month,y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate(),off=(first.getDay()+6)%7;
+  const today=ymd(new Date());let cells='';
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d=>cells+='<div class="h">'+d+'</div>');
+  for(let i=0;i<off;i++)cells+='<div></div>';
+  for(let d=1;d<=days;d++){
+    const key=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const items=S.content.filter(c=>c.scheduled_at&&ymd(c.scheduled_at)===key);
+    cells+='<div class="d'+(key===today?' today':'')+'"><b>'+d+'</b>'+items.map(c=>'<span class="it s-'+c.status+'" onclick="openItem(\''+c.id+'\')" title="'+esc(c.topic)+'">'+new Date(c.scheduled_at).toLocaleTimeString('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit'})+' '+esc(c.topic)+'</span>').join('')+'</div>';
+  }
+  const unsched=S.content.filter(c=>!c.scheduled_at&&c.status!=='rejected').length;
+  $('page').innerHTML='<div class="row"><button class="btn" onclick="S.month=new Date(S.month.getFullYear(),S.month.getMonth()-1,1);calendar()">&larr;</button><b>'+m.toLocaleString('en-IN',{month:'long',year:'numeric'})+'</b><button class="btn" onclick="S.month=new Date(S.month.getFullYear(),S.month.getMonth()+1,1);calendar()">&rarr;</button><span class="muted">'+unsched+' items have no date yet (see Content)</span></div><div class="cal">'+cells+'</div>';
+}
+
+/* ---------- Item dialog ---------- */
+function openItem(id){
+  const c=S.content.find(x=>x.id===id)||{status:'draft',format:'ig_reel',category:'public_speaking',content_type:'educational',language:'english',platforms:['instagram','facebook'],hashtags:[]};
+  const isNew=!c.id;
+  const opt=(o,v)=>Object.entries(o).map(([k,l])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+esc(l)+'</option>').join('');
+  const CATS={english_communication:'English communication and speaking',public_speaking:'Public speaking and confidence',leadership:'Leadership and personality',parenting:'Parenting and educational awareness',behind_the_scenes:'Behind-the-scenes learning',programs_admissions:'Programs, admissions and demos'};
+  const TYPES={educational:'Educational',interactive:'Interactive',parenting:'Parenting awareness',brand_trust:'Brand trust / classroom',promotional:'Promotional'};
+  const q=S.queue.filter(x=>x.content_id===c.id);
+  $('dlg').innerHTML='<h3>'+(isNew?'New content':esc(c.topic))+' '+(isNew?'':statusPill(c.status))+'</h3>'+
+   '<label>Topic</label><input id="f_topic" style="width:100%" value="'+esc(c.topic||'')+'">'+
+   '<div class="row"><div><label>Format</label><select id="f_format">'+opt(FORMATS,c.format)+'</select></div><div><label>Category</label><select id="f_category">'+opt(CATS,c.category)+'</select></div><div><label>Type</label><select id="f_type">'+opt(TYPES,c.content_type)+'</select></div><div><label>Language</label><select id="f_lang">'+opt({english:'English',hinglish:'Hinglish'},c.language)+'</select></div></div>'+
+   '<label>Opening hook</label><input id="f_hook" style="width:100%" value="'+esc(c.hook||'')+'">'+
+   '<label>Script / slide plan</label><textarea id="f_script">'+esc(c.script||'')+'</textarea>'+
+   '<label>Instagram caption</label><textarea id="f_ci">'+esc(c.caption_instagram||'')+'</textarea>'+
+   '<label>Facebook caption</label><textarea id="f_cf">'+esc(c.caption_facebook||'')+'</textarea>'+
+   '<label>Call to action</label><input id="f_cta" style="width:100%" value="'+esc(c.cta||'')+'">'+
+   '<label>Hashtags (space separated)</label><input id="f_tags" style="width:100%" value="'+esc((c.hashtags||[]).join(' '))+'">'+
+   '<label>Visual direction</label><textarea id="f_vis">'+esc(c.visual_direction||'')+'</textarea>'+
+   '<label>Accessibility text (alt text)</label><input id="f_alt" style="width:100%" value="'+esc(c.alt_text||'')+'">'+
+   '<div class="row"><div><label>Target audience</label><input id="f_aud" value="'+esc(c.target_audience||'')+'"></div><div><label>Campaign objective</label><input id="f_obj" value="'+esc(c.objective||'')+'"></div></div>'+
+   '<label>Publish at (IST)</label><input type="datetime-local" id="f_when" value="'+toLocalInput(c.scheduled_at)+'">'+
+   (q.length?'<p class="muted">Platforms: '+q.map(x=>esc(x.platform)+' - '+x.status+(x.last_error?' ('+esc(x.last_error)+')':'')).join(' | ')+'</p>':'')+
+   '<div class="row" style="margin-top:16px"><button class="btn pri" onclick="saveItem(\''+(c.id||'')+'\')">Save</button>'+
+   (!isNew&&c.status==='draft'?'<button class="btn" onclick="setStatus(\''+c.id+'\',\'pending_approval\')">Submit for approval</button>':'')+
+   (!isNew&&c.status==='pending_approval'?'<button class="btn ok" onclick="approve(\''+c.id+'\')">Approve &amp; schedule</button><button class="btn bad" onclick="setStatus(\''+c.id+'\',\'rejected\')">Reject</button>':'')+
+   (!isNew&&c.status==='approved'?'<button class="btn ok" onclick="approve(\''+c.id+'\')">Schedule</button>':'')+
+   (!isNew&&['approved','scheduled'].includes(c.status)?'<button class="btn" onclick="publishNow(\''+c.id+'\')">Publish immediately</button>':'')+
+   (!isNew&&c.status==='scheduled'?'<button class="btn" onclick="unschedule(\''+c.id+'\')">Unschedule</button>':'')+
+   '<button class="btn" onclick="closeDlg()">Close</button></div>';
+  $('ov').classList.add('on');
+}
+function closeDlg(){$('ov').classList.remove('on')}
+function formVals(){
+  const v=id=>$(id).value.trim();
+  return {topic:v('f_topic'),format:v('f_format'),category:v('f_category'),content_type:v('f_type'),language:v('f_lang'),hook:v('f_hook')||null,script:v('f_script')||null,
+   caption_instagram:v('f_ci')||null,caption_facebook:v('f_cf')||null,cta:v('f_cta')||null,hashtags:v('f_tags').split(/\s+/).filter(Boolean),visual_direction:v('f_vis')||null,
+   alt_text:v('f_alt')||null,target_audience:v('f_aud')||null,objective:v('f_obj')||null,scheduled_at:fromLocalInput($('f_when').value)};
+}
+async function saveItem(id){
+  const d=formVals();if(!d.topic){toast('Topic is required');return}
+  const cur=S.content.find(x=>x.id===id);
+  // editing approved/scheduled content sends it back for re-approval so approved text always matches what is posted
+  if(cur&&['approved','scheduled'].includes(cur.status)&&(d.caption_instagram!==cur.caption_instagram||d.caption_facebook!==cur.caption_facebook||d.script!==cur.script)){
+    if(!confirm('Changing the text needs a fresh approval. Continue?'))return;
+    d.status='pending_approval';await cancelQueue(id);
+  }
+  if(id)await run(sb.from('social_content').update(d).eq('id',id),'Saved');
+  else{const {data:{user}}=await sb.auth.getUser();await run(sb.from('social_content').insert({...d,created_by:user.id}),'Created')}
+  closeDlg();await load();render();
+}
+async function setStatus(id,status){await run(sb.from('social_content').update({status}).eq('id',id),LABEL(status));closeDlg();await load();render()}
+async function cancelQueue(id){await run(sb.from('social_publish_queue').update({status:'cancelled'}).eq('content_id',id).in('status',['queued','failed']))}
+async function approve(id){
+  const d=formVals();const when=d.scheduled_at;
+  if(!when){toast('Choose a publish date and time first');return}
+  if(new Date(when)<new Date(Date.now()-60000)){toast('That time is in the past');return}
+  const c=S.content.find(x=>x.id===id);
+  const platforms=(c.platforms&&c.platforms.length?c.platforms:['instagram','facebook']).filter(p=>S.settings.platforms[p]!==false);
+  if(!platforms.length){toast('No platform is enabled');return}
+  if(c.status==='pending_approval')await run(sb.from('social_content').update({...d,status:'approved'}).eq('id',id));
+  const done=S.queue.filter(x=>x.content_id===id&&x.status==='published').map(x=>x.platform);
+  const rows=platforms.filter(p=>!done.includes(p)).map(p=>({content_id:id,platform:p,scheduled_at:when,status:'queued',attempts:0,last_error:null,idempotency_key:id+':'+p+':'+when}));
+  await run(sb.from('social_publish_queue').upsert(rows,{onConflict:'content_id,platform'}));
+  await run(sb.from('social_content').update({scheduled_at:when,status:'scheduled'}).eq('id',id),'Scheduled');
+  closeDlg();await load();render();
+}
+async function unschedule(id){await cancelQueue(id);await run(sb.from('social_content').update({status:'approved'}).eq('id',id),'Unscheduled');closeDlg();await load();render()}
+async function publishNow(id){
+  if(!confirm('Queue this for immediate publishing? It will post as soon as the publisher runs (requires Meta connection and publishing switched on).'))return;
+  const f=formVals();f.scheduled_at=new Date().toISOString();
+  $('f_when').value=toLocalInput(f.scheduled_at);
+  await run(sb.from('social_content').update({scheduled_at:f.scheduled_at}).eq('id',id));
+  await load();await approve(id);
+  await run(sb.from('social_content_approvals').insert({content_id:id,action:'published_now',note:'Immediate publish requested'}));
+}
+
+/* ---------- Failed posts ---------- */
+function failed(){
+  const f=failedQ();
+  $('page').innerHTML='<h3>Failed publishing attempts</h3>'+(f.length?'<div class="card" style="overflow:auto"><table><tr><th>Content</th><th>Platform</th><th>Tries</th><th>Error</th><th></th></tr>'+f.map(x=>{const c=S.content.find(y=>y.id===x.content_id)||{};return '<tr><td>'+esc(c.topic||x.content_id)+'</td><td>'+esc(x.platform)+'</td><td>'+x.attempts+'</td><td>'+esc(x.last_error||'')+'</td><td><button class="btn" onclick="retry(\''+x.id+'\')">Retry</button></td></tr>'}).join('')+'</table></div>':'<div class="card muted">No failed posts.</div>')+
+   '<h3>Recent publishing log</h3>'+(S.logs.length?'<div class="card" style="overflow:auto"><table>'+S.logs.slice(0,30).map(l=>'<tr><td>'+fmtDT(l.created_at)+'</td><td>'+esc(l.level)+'</td><td>'+esc(l.message)+'</td></tr>').join('')+'</table></div>':'<div class="card muted">No log entries yet.</div>');
+}
+async function retry(id){
+  await run(sb.from('social_publish_queue').update({status:'queued',next_attempt_at:null,last_error:null}).eq('id',id),'Queued for retry');
+  await load();render();
+}
+
+/* ---------- Controls ---------- */
+function controls(){
+  const st=S.settings;
+  $('page').innerHTML=
+   '<div class="card"><h3 style="margin-top:0">Automation</h3>'+
+   '<div class="row"><label style="margin:0"><input type="checkbox" id="c_auto" '+(st.automation_enabled?'checked':'')+' onchange="saveSettings()"> Automation enabled</label></div>'+
+   '<div class="row"><label style="margin:0"><input type="checkbox" id="c_pause" '+(st.publishing_paused?'checked':'')+' onchange="saveSettings()"> <b>Pause all publishing</b> (emergency stop)</label></div>'+
+   '<div class="row"><label style="margin:0"><input type="checkbox" checked disabled> Require approval before publishing (always on during launch phase)</label></div>'+
+   '<div class="row"><label style="margin:0"><input type="checkbox" id="c_ig" '+(st.platforms.instagram!==false?'checked':'')+' onchange="saveSettings()"> Instagram enabled</label><label style="margin:0"><input type="checkbox" id="c_fb" '+(st.platforms.facebook!==false?'checked':'')+' onchange="saveSettings()"> Facebook enabled</label></div></div>'+
+   '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Daily schedule (IST)</h3><table>'+st.schedule.map((s,i)=>'<tr><td><input type="checkbox" class="s_en" '+(s.enabled?'checked':'')+'></td><td><input type="time" class="s_time" value="'+esc(s.time)+'"></td><td>'+esc(s.label)+'</td></tr>').join('')+'</table><div class="row"><button class="btn pri" onclick="saveSchedule()">Save schedule</button><span class="muted">Times take effect once the scheduler is switched on in Phase 5.</span></div></div>'+
+   '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Connected accounts</h3><table>'+S.accounts.map(a=>'<tr><td>'+esc(a.platform)+'</td><td>'+esc(a.display_name||'')+'</td><td>'+esc(a.connection_status.replace('_',' '))+'</td><td>'+(a.token_expires_at?'expires '+fmtDT(a.token_expires_at):'')+'</td></tr>').join('')+'</table><p class="muted">Connecting to Meta is Phase 4. Access tokens are stored on the server only and are never shown here.</p></div>';
+}
+async function saveSettings(){
+  const platforms={instagram:$('c_ig').checked,facebook:$('c_fb').checked};
+  const {data:{user}}=await sb.auth.getUser();
+  await run(sb.from('social_automation_settings').update({automation_enabled:$('c_auto').checked,publishing_paused:$('c_pause').checked,platforms,updated_by:user.id}).eq('id',1),'Settings saved');
+  await load();render();
+}
+async function saveSchedule(){
+  const en=[...document.querySelectorAll('.s_en')],tm=[...document.querySelectorAll('.s_time')];
+  const schedule=S.settings.schedule.map((s,i)=>({...s,enabled:en[i].checked,time:tm[i].value||s.time}));
+  await run(sb.from('social_automation_settings').update({schedule}).eq('id',1),'Schedule saved');
+  await load();render();
+}
+
+/* ---------- Program facts ---------- */
+function facts(){
+  $('page').innerHTML='<div class="warn">Posts may only mention programs, ages and durations that you have approved here. These were copied from your website; please confirm each one. No fees are stored, so posts will not quote any.</div><div class="card" style="overflow:auto"><table><tr><th>Program</th><th>Ages</th><th>Duration</th><th>Format</th><th>Approved</th></tr>'+
+   S.facts.map(f=>'<tr><td>'+esc(f.program_name)+'</td><td>'+(f.age_min||'?')+'&ndash;'+(f.age_max||'?')+'</td><td>'+esc(f.duration||'Not stated')+'</td><td>'+esc(f.format||'')+'</td><td><input type="checkbox" '+(f.approved?'checked':'')+' onchange="approveFact(\''+f.id+'\',this.checked)"></td></tr>').join('')+'</table></div>';
+}
+async function approveFact(id,v){await run(sb.from('social_program_facts').update({approved:v}).eq('id',id),v?'Approved':'Un-approved');await load()}
+
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
+boot();
+</script>
+</body>
+</html>
