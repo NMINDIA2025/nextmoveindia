@@ -1,0 +1,42 @@
+name: Voice samples (test)
+
+# Generates short test voice clips with free open models so they can be listened to and compared.
+# Nothing is published and no secrets are needed (HF_TOKEN is optional).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [voiceover-samples]
+    paths: ['social/voice/**', '.github/workflows/voice-samples.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+      - name: Install Python packages
+        run: |
+          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir "kokoro>=0.9.4" soundfile numpy "transformers<4.50" sentencepiece
+          pip install --no-cache-dir git+https://github.com/huggingface/parler-tts.git
+      - name: Generate samples
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python social/voice/samples.py
+      - name: Convert to mp3
+        run: cd social/voice/samples-out && for f in *.wav; do ffmpeg -y -loglevel error -i "$f" -b:a 128k "${f%.wav}.mp3"; done; ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: |
+            social/voice/samples-out/*.mp3
+            social/voice/samples-out/report.json
