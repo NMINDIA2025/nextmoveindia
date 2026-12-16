@@ -28,6 +28,8 @@ jobs:
           pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
           pip install --no-cache-dir "kokoro>=0.9.4" soundfile numpy "transformers<4.50" sentencepiece
           pip install --no-cache-dir git+https://github.com/huggingface/parler-tts.git
+          pip install --no-cache-dir --force-reinstall --no-deps torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -c "import torch, torchaudio; print(torch.__version__, torchaudio.__version__)"
       - name: Generate samples
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -42,7 +44,7 @@ jobs:
               print(f"::notice title={r['engine']} {r['name']}::ok={r['ok']} gen={r['gen_seconds']}s audio={r['audio_seconds']}s {r['error']}")
           PY
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
-          mkdir -p social/voice/clips && cp social/voice/samples-out/*.mp3 social/voice/samples-out/report.json social/voice/clips/
+          mkdir -p social/voice/clips && rm -f social/voice/clips/* && cp social/voice/samples-out/*.mp3 social/voice/samples-out/report.json social/voice/clips/
           git add -f social/voice/clips && git commit -m "Voice sample clips" && git push origin HEAD:voiceover-samples
       - uses: actions/upload-artifact@v4
         with:
