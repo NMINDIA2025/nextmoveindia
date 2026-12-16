@@ -1,0 +1,82 @@
+[
+  {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "gen_seconds": 5.0,
+    "audio_seconds": 10.7,
+    "ok": true,
+    "error": ""
+  },
+  {
+    "engine": "kokoro",
+    "name": "af_bella",
+    "gen_seconds": 5.1,
+    "audio_seconds": 11.2,
+    "ok": true,
+    "error": ""
+  },
+  {
+    "engine": "kokoro",
+    "name": "am_michael",
+    "gen_seconds": 5.1,
+    "audio_seconds": 11.8,
+    "ok": true,
+    "error": ""
+  },
+  {
+    "engine": "kokoro",
+    "name": "hf_alpha",
+    "gen_seconds": 5.4,
+    "audio_seconds": 11.9,
+    "ok": true,
+    "error": ""
+  },
+  {
+    "engine": "kokoro",
+    "name": "hf_beta",
+    "gen_seconds": 4.8,
+    "audio_seconds": 10.5,
+    "ok": true,
+    "error": ""
+  },
+  {
+    "engine": "kokoro",
+    "name": "hm_omega",
+    "gen_seconds": 5.8,
+    "audio_seconds": 12.5,
+    "ok": true,
+    "error": ""
+  },
+  {
+    "engine": "kokoro",
+    "name": "hm_psi",
+    "gen_seconds": 5.7,
+    "audio_seconds": 12.6,
+    "ok": true,
+    "error": ""
+  },
+  {
+    "engine": "kokoro",
+    "name": "hinglish_hf_alpha",
+    "gen_seconds": 4.5,
+    "audio_seconds": 10.6,
+    "ok": true,
+    "error": ""
+  },
+  {
+    "engine": "kokoro",
+    "name": "hinglish_hm_omega",
+    "gen_seconds": 4.6,
+    "audio_seconds": 11.1,
+    "ok": true,
+    "error": ""
+  },
+  {
+    "engine": "parler",
+    "name": "engine",
+    "gen_seconds": 0,
+    "audio_seconds": 0,
+    "ok": false,
+    "error": "Could not load this library: /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torchaudio/lib/_torchaudio.so"
+  }
+]
