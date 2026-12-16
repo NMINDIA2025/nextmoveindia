@@ -10,7 +10,7 @@ on:
     paths: ['social/voice/**', '.github/workflows/voice-samples.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   samples:
@@ -34,6 +34,16 @@ jobs:
         run: python social/voice/samples.py
       - name: Convert to mp3
         run: cd social/voice/samples-out && for f in *.wav; do ffmpeg -y -loglevel error -i "$f" -b:a 128k "${f%.wav}.mp3"; done; ls -la
+      - name: Report and save clips to this test branch
+        run: |
+          python3 - <<'PY'
+          import json
+          for r in json.load(open('social/voice/samples-out/report.json')):
+              print(f"::notice title={r['engine']} {r['name']}::ok={r['ok']} gen={r['gen_seconds']}s audio={r['audio_seconds']}s {r['error']}")
+          PY
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          mkdir -p social/voice/clips && cp social/voice/samples-out/*.mp3 social/voice/samples-out/report.json social/voice/clips/
+          git add -f social/voice/clips && git commit -m "Voice sample clips" && git push origin HEAD:voiceover-samples
       - uses: actions/upload-artifact@v4
         with:
           name: voice-samples
