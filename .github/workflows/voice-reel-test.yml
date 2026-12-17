@@ -5,9 +5,6 @@ name: Voice-over reel test
 
 on:
   workflow_dispatch:
-  push:
-    branches: [voiceover-samples]
-    paths: ['social/render.cjs', 'social/voice/narrate.py', 'social/voice/test-reels.json', '.github/workflows/voice-reel-test.yml']
 
 permissions:
   contents: write
