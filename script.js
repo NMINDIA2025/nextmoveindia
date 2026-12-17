@@ -50,11 +50,14 @@ function handleFormSubmit(e) {
   }
 
   const parentName = document.getElementById('parentName')?.value.trim() || '';
+  const email = document.getElementById('parentEmail')?.value.trim() || '';
   const phone = document.getElementById('phoneNumber')?.value.trim() || '';
   const childName = document.getElementById('childName')?.value.trim() || '';
   const age = document.getElementById('childAge')?.value || '';
   const city = document.getElementById('cityName')?.value.trim() || '';
-  const goal = document.getElementById('learningGoal')?.value || 'Not specified';
+  const country = document.getElementById('countryName')?.value.trim() || '';
+  const timeZone = document.getElementById('timeZone')?.value.trim() || '';
+  const goal = document.getElementById('learningGoal')?.value || '';
 
   if (typeof gtag === 'function') {
     gtag('event', 'generate_lead', {
