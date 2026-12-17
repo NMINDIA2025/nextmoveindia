@@ -1,0 +1,47 @@
+name: Voice-over reel test
+
+# Renders two test Reels WITH a spoken English voice-over (nothing is published, no secrets needed)
+# and saves the MP4 files to this test branch so they can be watched.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [voiceover-samples]
+    paths: ['social/render.cjs', 'social/voice/narrate.py', 'social/voice/test-reels.json', '.github/workflows/voice-reel-test.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y fonts-inter ffmpeg espeak-ng
+      - name: Install voice engine
+        run: pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir "kokoro>=0.9.4" soundfile numpy
+      - name: Install renderer
+        working-directory: social
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Render test reels with voice-over
+        working-directory: social
+        env:
+          INPUT_JSON: voice/test-reels.json
+          OUT_DIR: out-test
+          NARRATE: "1"
+          NARRATE_REQUIRED: "1"
+        run: node render.cjs
+      - name: Save results to this test branch
+        run: |
+          for d in stubtest stubprog; do ffprobe -v error -show_entries format=duration -of csv=p=0 social/out-test/$d/reel.mp4 | xargs -I{} echo "::notice title=$d::duration={}s"; done
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          mkdir -p social/voice/reels && cp social/out-test/stubtest/reel.mp4 social/voice/reels/voice-test-one-sentence.mp4 && cp social/out-test/stubprog/reel.mp4 social/voice/reels/voice-test-programs.mp4
+          git add -f social/voice/reels && git commit -m "Voice-over test reels" && git push origin HEAD:voiceover-samples
