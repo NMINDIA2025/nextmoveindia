@@ -841,7 +841,7 @@
             <form id="bookingForm" onsubmit="return false;" novalidate aria-label="Free demo class booking form">
 
               <div class="form-group">
-                <label for="parentName">Parent's Full Name <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                <label for="parentName">Parent / Guardian / Learner Full Name <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
                 <input type="text" id="parentName" name="parentName" placeholder="e.g. Priya Sharma" required autocomplete="name" />
               </div>
 
@@ -851,12 +851,12 @@
               </div>
 
               <div class="form-group">
-                <label for="childName">Child's Name <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                <label for="childName">Learner's Full Name <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
                 <input type="text" id="childName" name="childName" placeholder="e.g. Arjun" required autocomplete="off" />
               </div>
 
               <div class="form-group">
-                <label for="childAge">Child's Age <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                <label for="childAge">Learner's Age <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
                 <select id="childAge" name="childAge" required>
                   <option value="">Select Age Group</option>
                   <option value="3">3 years</option>
@@ -874,12 +874,13 @@
                   <option value="15">15 years</option>
                   <option value="16">16 years</option>
                   <option value="17">17 years</option>
+                  <option value="18+">18 years or above</option>
                 </select>
               </div>
 
               <div class="form-group">
                 <label for="parentEmail">Parent's Email Address <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-                <input type="email" id="parentEmail" name="parentEmail" placeholder="you@example.com" required autocomplete="email" />
+                <input type="email" id="parentEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
               </div>
 
               <div class="form-group">
