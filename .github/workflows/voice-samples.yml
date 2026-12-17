@@ -5,9 +5,6 @@ name: Voice samples (test)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [voiceover-samples]
-    paths: ['social/voice/**', '.github/workflows/voice-samples.yml']
 
 permissions:
   contents: write
