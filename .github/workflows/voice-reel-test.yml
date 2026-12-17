@@ -27,7 +27,7 @@ jobs:
       - name: Install system packages
         run: sudo apt-get update && sudo apt-get install -y fonts-inter ffmpeg espeak-ng
       - name: Install voice engine
-        run: pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir "kokoro>=0.9.4" soundfile numpy
+        run: pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir kokoro==0.9.4 soundfile numpy && python -c "import torch; print(torch.__version__); from kokoro import KPipeline; print('kokoro ok')"
       - name: Install renderer
         working-directory: social
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
