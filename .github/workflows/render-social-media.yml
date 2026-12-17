@@ -29,7 +29,7 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,6 +57,7 @@ jobs:
           FORCE: ${{ github.event.inputs.force == '1' && '1' || '' }}
           ONLY_FORMATS: ${{ github.event.inputs.only_reels == '1' && 'ig_reel,fb_reel' || '' }}
           NARRATE: "1"
+          ANIMATE: "1"
           NARRATE_REQUIRED: "1"
           NARRATION_VOICE: af_heart
         run: node render.cjs
