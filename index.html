@@ -878,11 +878,33 @@
               </div>
 
               <div class="form-group">
-                <label for="learningGoal">What would you like help with?</label>
-                <select id="learningGoal" name="learningGoal">
-                  <option value="">Select an option</option>
+                <label for="parentEmail">Parent's Email Address <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                <input type="email" id="parentEmail" name="parentEmail" placeholder="you@example.com" required autocomplete="email" />
+              </div>
+
+              <div class="form-group">
+                <label for="cityName">City <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                <input type="text" id="cityName" name="city" placeholder="Your city" required autocomplete="address-level2" />
+              </div>
+
+              <div class="form-group">
+                <label for="countryName">Country <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                <input type="text" id="countryName" name="country" placeholder="Your country" required autocomplete="country-name" />
+              </div>
+
+              <div class="form-group">
+                <label for="timeZone">Time Zone <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                <input type="text" id="timeZone" name="timeZone" placeholder="e.g. IST / GMT+5:30" required />
+              </div>
+
+              <div class="form-group">
+                <label for="learningGoal">Which course would you like a demo for? <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                <select id="learningGoal" name="learningGoal" required>
+                  <option value="">Select a course</option>
                   <option value="Spoken English">Spoken English &amp; Phonics</option>
-                  <option value="Public Speaking">Public Speaking &amp; Confidence</option>
+                  <option value="Public Speaking">Public Speaking &amp; Personality Development</option>
+                  <option value="AI Learning">AI Learning (Ages 5–17)</option>
+                  <option value="Hindi Language">Hindi Language Course (All Ages)</option>
                   <option value="Online School">Online School</option>
                   <option value="Counseling">Child Guidance / Counseling</option>
                   <option value="Not Sure">Not sure yet</option>
@@ -1440,19 +1462,22 @@
         }
 
         const parentName = document.getElementById('parentName')?.value.trim() || '';
+        const email = document.getElementById('parentEmail')?.value.trim() || '';
         const phone = document.getElementById('phoneNumber')?.value.trim() || '';
         const childName = document.getElementById('childName')?.value.trim() || '';
         const age = document.getElementById('childAge')?.value || '';
         const city = document.getElementById('cityName')?.value.trim() || '';
-        const goal = document.getElementById('learningGoal')?.value || 'Not specified';
+        const country = document.getElementById('countryName')?.value.trim() || '';
+        const timeZone = document.getElementById('timeZone')?.value.trim() || '';
+        const goal = document.getElementById('learningGoal')?.value || '';
         const formData = new FormData(demoForm);
         formData.append('formType', 'demo');
 
         const msg = encodeURIComponent(
           'Hi! I just submitted the NextMove India FREE Demo enquiry.\\n' +
-          'Parent: ' + parentName + '\\nChild: ' + childName + '\\nAge: ' + age +
-          '\\nGoal: ' + goal + '\\nWhatsApp: ' + phone +
-          '\\nCity: ' + city + '\\nPlease help me with the next available demo slot.'
+          'Parent: ' + parentName + '\\nEmail: ' + email + '\\nLearner: ' + childName + '\\nAge: ' + age +
+          '\\nCourse: ' + goal + '\\nWhatsApp: ' + phone + '\\nCity: ' + city +
+          '\\nCountry: ' + country + '\\nTime zone: ' + timeZone + '\\nPlease help me with the next available demo slot.'
         );
         const waUrl = 'https://wa.me/919682420506?text=' + msg;
         // Open during the user's submit gesture so popup blockers are less likely to interfere.
