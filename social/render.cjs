@@ -148,7 +148,8 @@ function animatedHtml(fr, idx, p0, p1) {
   <script>
    const els=[...document.querySelectorAll('.fit')];els.forEach(el=>el.style.fontSize=el.dataset.max+'px');
    const mid=document.querySelector('.mid');let g=0;
-   while(el0().scrollHeight>mid.clientHeight-30&&g++<90){els.forEach(el=>{const v=parseFloat(el.style.fontSize);if(v>34)el.style.fontSize=(v-2)+'px'})}
+   const tooWide=()=>[...document.querySelectorAll('.w')].some(x=>x.offsetWidth>mid.clientWidth-4);
+   while((el0().scrollHeight>mid.clientHeight-30||tooWide())&&g++<120){els.forEach(el=>{const v=parseFloat(el.style.fontSize);if(v>34)el.style.fontSize=(v-2)+'px'})}
    function el0(){return els[0]}
    window.__seek=t=>{document.getAnimations().forEach(a=>{a.pause();a.currentTime=t*1000})};
   </script>`;
