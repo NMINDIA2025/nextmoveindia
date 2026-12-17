@@ -41,6 +41,10 @@ textarea{width:100%;min-height:90px}
 #ov{position:fixed;inset:0;background:#2a0f3a88;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:9}
 #ov.on{display:flex}#dlg{background:#fff;border-radius:var(--r);padding:18px;max-width:680px;width:100%}
 label{display:block;font-weight:600;margin-top:10px}
+#dlg{max-height:calc(100vh - 40px);overflow:auto}
+.prev{background:#faf6ef;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:6px}
+.prev .strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.prev .strip img{height:200px;width:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.prev video{max-height:480px;max-width:100%;border-radius:8px;background:#000;display:block;margin:0 auto}.prev audio{width:100%}
 #gate{max-width:360px;margin:12vh auto;text-align:center}
 @media(max-width:640px){.cal{grid-template-columns:1fr}.cal .h{display:none}}
 </style>
@@ -70,7 +74,7 @@ const ymd=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
 // datetime-local helpers in IST
 const toLocalInput=iso=>{if(!iso)return'';const p=new Date(iso).toLocaleString('sv-SE',{timeZone:TZ}).replace(' ','T');return p.slice(0,16)};
 const fromLocalInput=v=>v?new Date(v+':00+05:30').toISOString():null;
-let S={tab:'dashboard',content:[],queue:[],settings:null,accounts:[],facts:[],analytics:[],logs:[],month:new Date(),filter:''};
+let S={tab:'dashboard',content:[],media:[],queue:[],settings:null,accounts:[],facts:[],analytics:[],logs:[],month:new Date(),filter:''};
 
 function toast(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2a0f3a;color:#fff;padding:10px 16px;border-radius:10px;z-index:99';document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 async function run(p,okMsg){const r=await p;if(r.error){toast('Error: '+r.error.message);throw r.error}if(okMsg)toast(okMsg);return r}
@@ -85,17 +89,18 @@ async function boot(){
   await load();render();
 }
 async function load(){
-  const [c,q,s,a,f,an,l]=await Promise.all([
+  const [c,q,s,a,f,an,l,md]=await Promise.all([
     sb.from('social_content').select('*').order('scheduled_at',{ascending:true,nullsFirst:false}).limit(1000),
     sb.from('social_publish_queue').select('*').order('scheduled_at',{ascending:false}).limit(1000),
     sb.from('social_automation_settings').select('*').eq('id',1).maybeSingle(),
     sb.from('social_accounts').select('*').order('platform'),
     sb.from('social_program_facts').select('*').order('age_min'),
     sb.from('social_analytics').select('*').limit(5000),
-    sb.from('social_publish_logs').select('*').order('created_at',{ascending:false}).limit(100)]);
-  const bad=[c,q,s,a,f,an,l].find(x=>x.error);
+    sb.from('social_publish_logs').select('*').order('created_at',{ascending:false}).limit(100),
+    sb.from('social_content_media').select('*').order('position',{ascending:true}).limit(3000)]);
+  const bad=[c,q,s,a,f,an,l,md].find(x=>x.error);
   if(bad){$('page').innerHTML='<div class="card"><b>Could not load data.</b><p class="muted">'+esc(bad.error.message)+'</p></div>';throw bad.error}
-  S.content=c.data;S.queue=q.data;S.settings=s.data;S.accounts=a.data;S.facts=f.data;S.analytics=an.data;S.logs=l.data;
+  S.content=c.data;S.queue=q.data;S.settings=s.data;S.accounts=a.data;S.facts=f.data;S.analytics=an.data;S.logs=l.data;S.media=md.data;
 }
 const TABS=[['dashboard','Dashboard'],['calendar','Calendar'],['content','Content'],['failed','Failed posts'],['controls','Controls'],['facts','Program facts']];
 function render(){
@@ -165,7 +170,7 @@ function openItem(id){
   const TYPES={educational:'Educational',interactive:'Interactive',parenting:'Parenting awareness',brand_trust:'Brand trust / classroom',promotional:'Promotional'};
   const q=S.queue.filter(x=>x.content_id===c.id);
   $('dlg').innerHTML='<h3>'+(isNew?'New content':esc(c.topic))+' '+(isNew?'':statusPill(c.status))+'</h3>'+
-   '<label>Topic</label><input id="f_topic" style="width:100%" value="'+esc(c.topic||'')+'">'+
+   mediaPreview(c)+'<label>Topic</label><input id="f_topic" style="width:100%" value="'+esc(c.topic||'')+'">'+
    '<div class="row"><div><label>Format</label><select id="f_format">'+opt(FORMATS,c.format)+'</select></div><div><label>Category</label><select id="f_category">'+opt(CATS,c.category)+'</select></div><div><label>Type</label><select id="f_type">'+opt(TYPES,c.content_type)+'</select></div><div><label>Language</label><select id="f_lang">'+opt({english:'English',hinglish:'Hinglish'},c.language)+'</select></div></div>'+
    '<label>Opening hook</label><input id="f_hook" style="width:100%" value="'+esc(c.hook||'')+'">'+
    '<label>Script / slide plan</label><textarea id="f_script">'+esc(c.script||'')+'</textarea>'+
@@ -187,7 +192,19 @@ function openItem(id){
    '<button class="btn" onclick="closeDlg()">Close</button></div>';
   $('ov').classList.add('on');
 }
-function closeDlg(){$('ov').classList.remove('on')}
+function closeDlg(){document.querySelectorAll('#dlg video,#dlg audio').forEach(m=>m.pause());$('ov').classList.remove('on')}
+/* Preview of the prepared images / video / voice-over. Only addresses inside our own storage are shown. */
+function mediaPreview(c){
+  if(!c.id)return '';
+  const own=SB_URL+'/storage/v1/object/public/';
+  const m=S.media.filter(x=>x.content_id===c.id&&x.public_url&&x.public_url.startsWith(own));
+  if(!m.length)return '<div class="warn" style="margin-top:12px">No picture or video is prepared for this item yet. They are created automatically every morning at 8:15 AM IST.</div>';
+  const imgs=m.filter(x=>x.media_type==='image'),vids=m.filter(x=>x.media_type==='video'),auds=m.filter(x=>x.media_type==='audio');
+  return '<label>Preview (this is exactly what will be posted)</label><div class="prev">'+
+   (imgs.length?'<div class="strip">'+imgs.map((x,i)=>'<a href="'+esc(x.public_url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.public_url)+'" alt="Slide '+(i+1)+'"></a>').join('')+'</div>':'')+
+   vids.map(x=>'<video controls playsinline preload="metadata" src="'+esc(x.public_url)+'"></video>').join('')+
+   auds.map(x=>'<div class="muted">Voice-over</div><audio controls preload="none" src="'+esc(x.public_url)+'"></audio>').join('')+'</div>';
+}
 function formVals(){
   const v=id=>$(id).value.trim();
   return {topic:v('f_topic'),format:v('f_format'),category:v('f_category'),content_type:v('f_type'),language:v('f_lang'),hook:v('f_hook')||null,script:v('f_script')||null,

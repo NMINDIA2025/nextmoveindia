@@ -12,6 +12,10 @@ on:
         description: "Re-render items that already have media (1 = yes)"
         required: false
         default: "0"
+      only_reels:
+        description: "Only re-render Reels (1 = yes). Use with force to add voice-over to existing Reels"
+        required: false
+        default: "0"
   schedule:
     - cron: "45 2 * * *"   # 08:15 Asia/Kolkata every day
 
@@ -33,6 +37,14 @@ jobs:
           node-version: 22
       - name: Install fonts and ffmpeg
         run: sudo apt-get update && sudo apt-get install -y fonts-inter ffmpeg
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install voice-over engine (free, runs on this job)
+        run: |
+          sudo apt-get install -y espeak-ng
+          pip install --no-cache-dir torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir kokoro==0.9.4 soundfile numpy
       - name: Install renderer
         working-directory: social
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
@@ -43,4 +55,8 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           UPLOAD: "1"
           FORCE: ${{ github.event.inputs.force == '1' && '1' || '' }}
+          ONLY_FORMATS: ${{ github.event.inputs.only_reels == '1' && 'ig_reel,fb_reel' || '' }}
+          NARRATE: "1"
+          NARRATE_REQUIRED: "1"
+          NARRATION_VOICE: af_heart
         run: node render.cjs

@@ -1,0 +1,51 @@
+name: Voice samples (test)
+
+# Generates short test voice clips with free open models so they can be listened to and compared.
+# Nothing is published and no secrets are needed (HF_TOKEN is optional).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+      - name: Install Python packages
+        run: |
+          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir "kokoro>=0.9.4" soundfile numpy "transformers<4.50" sentencepiece
+          pip install --no-cache-dir git+https://github.com/huggingface/parler-tts.git
+          pip install --no-cache-dir --force-reinstall --no-deps torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -c "import torch, torchaudio; print(torch.__version__, torchaudio.__version__)"
+      - name: Generate samples
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python social/voice/samples.py
+      - name: Convert to mp3
+        run: cd social/voice/samples-out && for f in *.wav; do ffmpeg -y -loglevel error -i "$f" -b:a 128k "${f%.wav}.mp3"; done; ls -la
+      - name: Report and save clips to this test branch
+        run: |
+          python3 - <<'PY'
+          import json
+          for r in json.load(open('social/voice/samples-out/report.json')):
+              print(f"::notice title={r['engine']} {r['name']}::ok={r['ok']} gen={r['gen_seconds']}s audio={r['audio_seconds']}s {r['error']}")
+          PY
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          mkdir -p social/voice/clips && rm -f social/voice/clips/* && cp social/voice/samples-out/*.mp3 social/voice/samples-out/report.json social/voice/clips/
+          git add -f social/voice/clips && git commit -m "Voice sample clips" && git push origin HEAD:voiceover-samples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: |
+            social/voice/samples-out/*.mp3
+            social/voice/samples-out/report.json
