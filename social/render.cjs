@@ -90,7 +90,7 @@ function narrate(frames, dir) {
   const d = JSON.parse(m[1]);
   lines.forEach((l, i) => {
     frames[i].audio = l.file;
-    frames[i].dur = Math.max(frames[i].dur, Math.ceil((d[l.file] + 0.9) * 10) / 10); // keep each line on screen until it has been spoken
+    frames[i].dur = Math.max(2.5, Math.ceil((d[l.file] + 0.9) * 10) / 10); // each line stays on screen as long as it is spoken, plus a short pause (no dead air)
   });
   return frames;
 }
