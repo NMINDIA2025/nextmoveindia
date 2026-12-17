@@ -454,7 +454,7 @@ function optionsFor(f,val){
   const sel=v=>String(v)===String(val??'')?' selected':'';
   let o=[];
   if(f.t==='sel')o=f.o;
-  else if(f.t==='course'){o=[['','—']].concat(D('courses').map(c=>[c.name,c.name]));if(val&&!o.some(x=>x[0]===val))o.push([val,val])}
+  else if(f.t==='course'){o=[['','—']].concat(coursesSorted().map(c=>[c.name,courseLabel(c)]));if(val&&!o.some(x=>x[0]===val))o.push([val,val])}
   else if(f.t==='teacher'){o=[['','—']].concat(D('teachers').map(c=>[c.id,c.full_name]))}
   else if(f.t==='staff'){o=[['','Unassigned']].concat(staffList().map(p=>[p.id,(p.full_name||p.email)+' ('+p.role+')']));if(!isAdmin()&&S.user)o=[['',''],[S.user.id,'Me']]}
   else if(f.t==='student'){o=[['','Choose student…']].concat(D('students').map(c=>[c.id,c.full_name+(c.student_code?' • '+c.student_code:'')]))}
@@ -876,11 +876,11 @@ VIEWS.schedules=()=>{
 };
 function openScheduleForm(){
   if(!isAdmin())return;
-  const courses=D('courses'),teachers=D('teachers').filter(t=>t.status!=='inactive'),studs=D('students').filter(x=>x.status==='active');
+  const courses=coursesSorted(),teachers=D('teachers').filter(t=>t.status!=='inactive'),studs=D('students').filter(x=>x.status==='active');
   openDrawer('<div class="dh"><div><div class="sm muted">Course schedules</div><h2>New course schedule</h2></div><button class="btn sm" onclick="closeDrawer()">✕</button></div>'
   +'<div class="fg" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
   +'<div style="grid-column:1/-1"><label class="sm"><b>Name</b></label><input id="scTitle" placeholder="e.g. Young Orators – Batch A" oninput="S.ui.scTitleSet=1"></div>'
-  +'<div><label class="sm"><b>Course</b></label><select id="scCourse" onchange="scCourseChanged()"><option value="">—</option>'+courses.map(c=>'<option>'+esc(c.name)+'</option>').join('')+'</select></div>'
+  +'<div><label class="sm"><b>Course</b></label><select id="scCourse" onchange="scCourseChanged()"><option value="">—</option>'+courses.map(c=>'<option value="'+esc(c.name)+'">'+esc(courseLabel(c))+'</option>').join('')+'</select></div>'
   +'<div><label class="sm"><b>Type</b></label><select id="scKind"><option value="batch">Batch (group)</option><option value="one_to_one">One-to-one</option></select></div>'
   +'<div><label class="sm"><b>Teacher</b></label><select id="scTeacher" onchange="schedPreview()"><option value="">— choose —</option>'+teachers.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.full_name)+'</option>').join('')+'</select></div>'
   +'<div><label class="sm"><b>Total sessions</b></label><input type="number" id="scTotal" value="12" min="1" max="200" oninput="schedPreview()"></div>'
@@ -1027,7 +1027,7 @@ function completeDemoForm(cid){
    +'<label class="sm"><b>How did the child do?</b></label><select id="cdRate"><option value="5">⭐⭐⭐⭐⭐ Excellent</option><option value="4" selected>⭐⭐⭐⭐ Good</option><option value="3">⭐⭐⭐ Average</option><option value="2">⭐⭐ Needs support</option><option value="1">⭐ Did not engage</option></select>'
    +'<label class="sm" style="display:block;margin-top:8px"><b>Child\'s level</b></label><select id="cdLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>'
    +'<label class="sm" style="display:block;margin-top:8px"><b>Parent\'s response</b></label><select id="cdInt"><option>Very interested</option><option>Thinking about it</option><option>Wants fee details</option><option>Not interested</option></select>'
-   +'<label class="sm" style="display:block;margin-top:8px"><b>Course you recommend</b></label><select id="cdCourse"><option value="">—</option>'+D('courses').map(x=>'<option'+(x.name===(c.course_name||l.interested_course)?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'
+   +'<label class="sm" style="display:block;margin-top:8px"><b>Course you recommend</b></label><select id="cdCourse"><option value="">—</option>'+coursesSorted().map(x=>'<option value="'+esc(x.name)+'"'+(x.name===(c.course_name||l.interested_course)?' selected':'')+'>'+esc(courseLabel(x))+'</option>').join('')+'</select>'
    +'<label class="sm" style="display:block;margin-top:8px"><b>Notes for the counselor</b> (strengths, concerns, what the parent asked)</label><textarea id="cdNotes" rows="4"></textarea>'
    +(c.lead_id?'<label class="sm" style="display:block;margin-top:8px"><b>Next follow-up date</b></label><input type="date" id="cdNext" value="'+addDays(todayStr(),2)+'">':'')
    +'<div class="act"><button class="btn pri" onclick="saveDemoDone(\''+cid+'\')">Save &amp; mark demo conducted</button><button class="btn" onclick="closeDrawer()">Cancel</button></div>'
@@ -1315,7 +1315,10 @@ const P13=()=>{const m=D('materials');return m.length?('purpose' in m[0]):!(S.er
 const SECTIONS=[['learn','📖','Learn'],['activity','🎯','Class activity'],['practice','🏠','Home practice']];
 const DAYCOL=['#ff7a1a','#ff3d8b','#4d7cff','#12a36b','#8b5cf6','#f5a300'];
 function p13Banner(){return isAdmin()&&!P13()?'<div class="card" style="background:#fff0dc;margin-bottom:14px"><b>One setup step left</b><p class="sm" style="margin:6px 0 0">Run <b>phase14_learning_path.sql</b> in Supabase (SQL Editor) to switch on day-wise learning and video uploads. Until then you see the simple view below.</p></div>':''}
-function courseList(){const s=new Set();D('courses').forEach(c=>c.name&&s.add(c.name));['materials','assignments','students','course_days'].forEach(t=>D(t).forEach(r=>r.course_name&&s.add(r.course_name)));return [...s].sort()}
+function coursesSorted(){return D('courses').filter(c=>c.active!==false).slice().sort((a,b)=>((a.sort_order==null?999:a.sort_order)-(b.sort_order==null?999:b.sort_order))||String(a.name).localeCompare(b.name))}
+function courseAges(c){return c&&c.age_min!=null?(c.age_min===c.age_max?String(c.age_min):c.age_min+'–'+c.age_max):''}
+function courseLabel(c){const a=courseAges(c);return c.name+(a?' ('+a+' yrs)':'')}
+function courseList(){const cs=coursesSorted();if(cs.length)return cs.map(c=>c.name);const s=new Set();D('courses').forEach(c=>c.name&&s.add(c.name));['materials','assignments','students','course_days'].forEach(t=>D(t).forEach(r=>r.course_name&&s.add(r.course_name)));return [...s].sort()}
 const cn=i=>courseList()[i]||'';
 function pickCourse(courses){let cur=S.ui.libCourse;if(courses.includes(cur))return cur;let best='',bn=-1;courses.forEach(c=>{const n=D('materials').filter(m=>m.course_name===c).length+D('assignments').filter(a=>a.course_name===c).length+D('students').filter(k=>k.course_name===c).length/10;if(n>bn){bn=n;best=c}});S.ui.libCourse=best;return best}
 function kidDay(k){const c=Number(k&&k.current_day);if(c>0)return c;return Math.max(0,Number(k&&k.sessions_completed)||0)+1}
@@ -1343,7 +1346,7 @@ function libDemo(adm,canAdd){
    +(Object.keys(g).sort().map(k=>'<h3 class="lh">'+esc(k)+' <span class="b">'+g[k].length+'</span></h3><div class="grid cols3">'+g[k].map(m=>matCard(m,adm)).join('')+'</div>').join('')||'<div class="card empty">No demo material yet.'+(canAdd?'<br><button class="btn pri" style="margin-top:10px" onclick="openMatForm(null,{purpose:\'demo\'})">＋ Add the first one</button>':'')+'</div>');
 }
 function setLibCourse(i){S.ui.libCourse=cn(i);S.ui.libDays=0;render()}
-function courseChips(courses,cur){return '<div class="chips">'+courses.map((c,i)=>'<button class="chip2'+(c===cur?' on':'')+'" onclick="setLibCourse('+i+')">'+esc(c)+'</button>').join('')+'</div>'}
+function courseChips(courses,cur){let last='';return '<div class="chips">'+courses.map((c,i)=>{const row=D('courses').find(x=>x.name===c),cat=(row&&row.category)||'',lab=cat&&cat!==last?'<span class="sm muted" style="align-self:center;white-space:nowrap;font-weight:700;padding-left:'+(i?'10':'0')+'px">'+esc(cat)+' ›</span>':'';if(cat)last=cat;const a=courseAges(row);return lab+'<button class="chip2'+(c===cur?' on':'')+'" onclick="setLibCourse('+i+')">'+esc(c)+(a?' <span style="font-weight:400;opacity:.8">· '+a+'</span>':'')+'</button>'}).join('')+'</div>'}
 function libCourse(adm,courses,cur,canAdd){
   if(!courses.length)return '<div class="card empty">Add a course under Settings first.</div>';
   const ci=courses.indexOf(cur),N=Math.max(maxDay(cur),S.ui.libDays||8),kids=D('students').filter(s=>s.course_name===cur);
