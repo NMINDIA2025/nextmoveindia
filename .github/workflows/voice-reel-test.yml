@@ -12,7 +12,7 @@ permissions:
 jobs:
   reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +34,7 @@ jobs:
           INPUT_JSON: voice/test-reels.json
           OUT_DIR: out-test
           NARRATE: "1"
+          ANIMATE: "1"
           NARRATE_REQUIRED: "1"
         run: |
           node render.cjs > render.log 2>&1 || { msg=$(tail -n 20 render.log | sed ':a;N;$!ba;s/\n/%0A/g'); echo "::error title=render failed::$msg"; exit 1; }
@@ -43,4 +44,4 @@ jobs:
           for d in stubtest stubprog; do ffprobe -v error -show_entries format=duration -of csv=p=0 social/out-test/$d/reel.mp4 | xargs -I{} echo "::notice title=$d::duration={}s"; done
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
           mkdir -p social/voice/reels && cp social/out-test/stubtest/reel.mp4 social/voice/reels/voice-test-one-sentence.mp4 && cp social/out-test/stubprog/reel.mp4 social/voice/reels/voice-test-programs.mp4
-          git add -f social/voice/reels && git commit -m "Voice-over test reels" && git push origin HEAD:voiceover-samples
+          git add -f social/voice/reels && git commit -m "Voice-over test reels" && git push origin HEAD:${GITHUB_REF_NAME}

@@ -10,7 +10,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { execFileSync, spawnSync } = require('child_process');
+const { execFileSync, spawnSync, spawn } = require('child_process');
 const { chromium } = require('playwright');
 
 const OUT = process.env.OUT_DIR || path.join(__dirname, 'out');
@@ -20,6 +20,8 @@ const BUCKET = 'social-media';
 const SITE = 'nextmoveindia.org';
 const NARRATE = process.env.NARRATE === '1';                 // add an English voice-over to English reels
 const NARRATE_REQUIRED = process.env.NARRATE_REQUIRED === '1'; // if the voice fails, fail the item instead of posting a silent reel
+const ANIMATE = process.env.ANIMATE === '1';                 // motion-graphics style reels (words pop in with the voice, progress bar, follow prompt)
+const FPS = 24;
 const VOICE = process.env.NARRATION_VOICE || 'af_heart';
 const VOICE_SCRIPT = process.env.VOICE_SCRIPT || path.join(__dirname, 'voice', 'narrate.py');
 const SIZES = { reel: [1080, 1920], portrait: [1080, 1350], square: [1080, 1080] };
@@ -32,6 +34,8 @@ const PALETTES = [
 ];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const strip = s => String(s || '').replace(/^\s*(text on screen:)\s*/i, '').replace(/^[\s'"‘“]+|[\s'"’”]+$/g, '').trim();
+
+const KICKERS = { educational: 'QUICK TIP', interactive: 'QUIZ TIME', parenting: 'FOR PARENTS', brand_trust: 'NEXT MOVE INDIA', promotional: 'FREE DEMO' };
 
 /* ---------- turn a content row into frames ---------- */
 function splitTitleBody(t) {
@@ -64,6 +68,7 @@ function buildFrames(c) {
     return segs.map((m, i) => ({
       kind: i === 0 ? 'cover' : (i === segs.length - 1 ? 'cta' : 'point'),
       title: strip(m[3]), body: '', size: SIZES.reel, dur: Math.max(3, Number(m[2]) - Number(m[1])), n: i + 1, of: segs.length,
+      kicker: KICKERS[c.content_type] || 'QUICK TIP',
     }));
   }
   // single image or Facebook post
@@ -90,9 +95,92 @@ function narrate(frames, dir) {
   const d = JSON.parse(m[1]);
   lines.forEach((l, i) => {
     frames[i].audio = l.file;
+    frames[i].speech = d[l.file];
     frames[i].dur = Math.max(2.5, Math.ceil((d[l.file] + 0.9) * 10) / 10); // each line stays on screen as long as it is spoken, plus a short pause (no dead air)
   });
   return frames;
+}
+
+/* ---------- animated reel scenes ---------- */
+const HILITE = /^(free|save|stop|never|one|two|three|confident|confidence|calm|clear|smile|slow|practise|practice|why|because|answer|new|best)$/i;
+function animatedHtml(fr, idx, p0, p1) {
+  const [w, h] = fr.size;
+  const pal = fr.kind === 'cover' ? PALETTES[0] : fr.kind === 'cta' ? PALETTES[3] : PALETTES[idx % 2 === 0 ? 1 : 2];
+  const text = fr.title, words = text.split(/\s+/).filter(Boolean);
+  const speech = fr.speech || Math.min(fr.dur * 0.6, words.length * 0.28), t0 = 0.3, span = Math.max(0.6, speech * 0.9);
+  const total = words.reduce((n, x) => n + x.length + 1, 0);
+  let acc = 0;
+  const spans = words.map(wd => {
+    const start = (t0 + (acc / total) * span).toFixed(2); acc += wd.length + 1;
+    const hot = /\d/.test(wd) || /^[A-Z]{3,}[.,!?]?$/.test(wd) || HILITE.test(wd.replace(/[^\w]/g, ''));
+    return `<span class="w${hot ? ' hot' : ''}" style="animation-delay:${start}s">${esc(wd)}</span>`;
+  }).join(' ');
+  const followAt = (fr.kind === 'cta' ? Math.min(fr.dur - 1.2, t0 + span + 0.4) : 9999).toFixed(2);
+  return `<!doctype html><meta charset="utf-8"><style>
+  *{box-sizing:border-box;margin:0}
+  html,body{width:${w}px;height:${h}px;overflow:hidden}
+  body{background:${pal.bg};color:${pal.fg};font-family:Inter,'Segoe UI',Arial,'DejaVu Sans',sans-serif;position:relative}
+  .bg{position:absolute;inset:-12%;background:radial-gradient(circle at 20% 15%,${pal.accent}55,transparent 45%),radial-gradient(circle at 85% 80%,${pal.accent}44,transparent 50%);animation:drift ${fr.dur}s linear both}
+  @keyframes drift{from{transform:scale(1) rotate(0)}to{transform:scale(1.18) rotate(4deg)}}
+  .dot{position:absolute;border-radius:50%;background:${pal.accent};opacity:.18}
+  .d1{width:360px;height:360px;right:-90px;top:260px;animation:fl1 ${fr.dur}s ease-in-out both}.d2{width:220px;height:220px;left:-60px;bottom:420px;animation:fl2 ${fr.dur}s ease-in-out both}
+  @keyframes fl1{from{transform:translateY(0)}to{transform:translateY(-140px)}}@keyframes fl2{from{transform:translateY(0)}to{transform:translateY(120px)}}
+  .wrap{position:relative;height:100%;display:flex;flex-direction:column;padding:150px 80px 170px}
+  .top{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:.14em;font-size:30px;color:${pal.accent}}
+  .prog{position:absolute;left:0;top:0;height:14px;background:${pal.accent};width:${(p0 * 100).toFixed(2)}%;animation:prog ${fr.dur}s linear both}
+  @keyframes prog{to{width:${(p1 * 100).toFixed(2)}%}}
+  .kick{align-self:flex-start;margin-top:44px;background:${pal.accent};color:${pal.bg.startsWith('#') && pal.bg !== '#2a0f3a' ? pal.fg : '#2a0f3a'};font-weight:900;font-size:34px;letter-spacing:.12em;padding:12px 28px;border-radius:999px;opacity:0;animation:pop .3s cubic-bezier(.2,1.6,.4,1) .05s both}
+  .mid{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+  .title{font-weight:900;line-height:1.12;letter-spacing:-.01em;text-shadow:0 6px 24px #00000022}
+  .w{display:inline-block;opacity:0;transform:translateY(70px) scale(.6);animation:pop .3s cubic-bezier(.2,1.7,.4,1) both}
+  .hot{color:${pal.accent};${pal.bg.startsWith('#fff') ? 'background:#2a0f3a;padding:0 14px;border-radius:14px;color:#ffe08a' : ''}}
+  @keyframes pop{0%{opacity:0;transform:translateY(70px) scale(.6)}100%{opacity:1;transform:none}}
+  .follow{position:absolute;left:80px;right:80px;bottom:300px;background:${pal.fg};color:${pal.bg.startsWith('#') ? pal.bg : '#e6246f'};border-radius:30px;padding:26px 34px;font-weight:900;font-size:50px;text-align:center;opacity:0;animation:pop .35s cubic-bezier(.2,1.6,.4,1) ${followAt}s both,beat 1s ease-in-out ${(Number(followAt) + 0.5).toFixed(2)}s infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .foot{display:flex;justify-content:space-between;font-weight:700;font-size:34px;opacity:.9}
+  </style>
+  <div class="bg"></div><div class="dot d1"></div><div class="dot d2"></div><div class="prog"></div>
+  <div class="wrap"><div class="top"><span>NEXT MOVE INDIA</span><span>@_nextmoveindia_</span></div>
+   <div class="kick">${esc(fr.kicker || 'QUICK TIP')}</div>
+   <div class="mid"><div class="title fit" data-max="${fr.kind === 'cover' ? 138 : 118}">${spans}</div></div>
+   <div class="foot"><span>${SITE}</span><span></span></div></div>
+  ${fr.kind === 'cta' ? '<div class="follow">Follow @_nextmoveindia_</div>' : ''}
+  <script>
+   const els=[...document.querySelectorAll('.fit')];els.forEach(el=>el.style.fontSize=el.dataset.max+'px');
+   const mid=document.querySelector('.mid');let g=0;
+   const tooWide=()=>[...document.querySelectorAll('.w')].some(x=>x.offsetWidth>mid.clientWidth-4);
+   while((el0().scrollHeight>mid.clientHeight-30||tooWide())&&g++<120){els.forEach(el=>{const v=parseFloat(el.style.fontSize);if(v>34)el.style.fontSize=(v-2)+'px'})}
+   function el0(){return els[0]}
+   window.__seek=t=>{document.getAnimations().forEach(a=>{a.pause();a.currentTime=t*1000})};
+  </script>`;
+}
+async function ffmpegPipe(args) {
+  const p = spawn('ffmpeg', args, { stdio: ['pipe', 'ignore', 'pipe'] });
+  let err = ''; p.stderr.on('data', d => { err += d; });
+  const done = new Promise((res, rej) => p.on('close', code => code === 0 ? res() : rej(new Error('ffmpeg exited ' + code + ': ' + err.slice(-400)))));
+  p.stdin.on('error', () => {});
+  return { p, done };
+}
+async function animatedSegs(browser, frames, dir) {
+  const total = frames.reduce((n, f) => n + f.dur, 0); let t = 0; const segs = [];
+  for (let i = 0; i < frames.length; i++) {
+    const fr = frames[i], d = fr.dur, out = path.join(dir, `seg-${i}.mp4`);
+    const page = await browser.newPage({ viewport: { width: fr.size[0], height: fr.size[1] }, deviceScaleFactor: 1 });
+    await page.setContent(animatedHtml(fr, i, t / total, (t + d) / total), { waitUntil: 'load' });
+    t += d;
+    const audioIn = fr.audio ? ['-i', fr.audio] : ['-f', 'lavfi', '-t', String(d), '-i', 'anullsrc=r=44100:cl=stereo'];
+    const af = fr.audio ? ['-af', `adelay=300|300,apad=whole_dur=${d},aresample=44100`] : [];
+    const { p, done } = await ffmpegPipe(['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', 'pipe:0', ...audioIn, ...af,
+      '-t', String(d), '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-r', String(FPS), '-c:a', 'aac', '-ar', '44100', '-ac', '2', '-shortest', out]);
+    const n = Math.round(d * FPS);
+    for (let k = 0; k < n; k++) {
+      await page.evaluate(tt => window.__seek(tt), k / FPS);
+      const buf = await page.screenshot({ type: 'jpeg', quality: 90 });
+      if (!p.stdin.write(buf)) await new Promise(r => p.stdin.once('drain', r));
+    }
+    p.stdin.end(); await done; await page.close(); segs.push(out);
+  }
+  return segs;
 }
 
 /* ---------- HTML for one frame ---------- */
@@ -168,8 +256,9 @@ async function upload(contentId, file, type) {
         try { narrate(frames, dir); }
         catch (e) { if (NARRATE_REQUIRED) throw e; console.warn('WARN voice-over skipped for', c.topic, '-', e.message); }
       }
+      const animated = ANIMATE && isReel;
       const files = [];
-      for (let i = 0; i < frames.length; i++) {
+      for (let i = 0; i < (animated ? 0 : frames.length); i++) {
         const [w, h] = frames[i].size;
         const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
         await page.setContent(frameHtml(frames[i], i), { waitUntil: 'load' });
@@ -180,7 +269,7 @@ async function upload(contentId, file, type) {
       }
       const media = [];
       if (c.format === 'ig_reel' || c.format === 'fb_reel') {
-        const segs = files.map((f, i) => {
+        const segs = animated ? await animatedSegs(browser, frames, dir) : files.map((f, i) => {
           const out = path.join(dir, `seg-${i}.mp4`), d = frames[i].dur;
           const audioIn = frames[i].audio
             ? ['-i', frames[i].audio] : ['-f', 'lavfi', '-t', String(d), '-i', 'anullsrc=r=44100:cl=stereo'];

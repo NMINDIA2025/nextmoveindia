@@ -74,7 +74,7 @@ const ymd=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
 // datetime-local helpers in IST
 const toLocalInput=iso=>{if(!iso)return'';const p=new Date(iso).toLocaleString('sv-SE',{timeZone:TZ}).replace(' ','T');return p.slice(0,16)};
 const fromLocalInput=v=>v?new Date(v+':00+05:30').toISOString():null;
-let S={tab:'dashboard',content:[],media:[],queue:[],settings:null,accounts:[],facts:[],analytics:[],logs:[],month:new Date(),filter:''};
+let S={tab:'dashboard',content:[],media:[],daily:[],queue:[],settings:null,accounts:[],facts:[],analytics:[],logs:[],month:new Date(),filter:''};
 
 function toast(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2a0f3a;color:#fff;padding:10px 16px;border-radius:10px;z-index:99';document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 async function run(p,okMsg){const r=await p;if(r.error){toast('Error: '+r.error.message);throw r.error}if(okMsg)toast(okMsg);return r}
@@ -89,7 +89,7 @@ async function boot(){
   await load();render();
 }
 async function load(){
-  const [c,q,s,a,f,an,l,md]=await Promise.all([
+  const [c,q,s,a,f,an,l,md,dy]=await Promise.all([
     sb.from('social_content').select('*').order('scheduled_at',{ascending:true,nullsFirst:false}).limit(1000),
     sb.from('social_publish_queue').select('*').order('scheduled_at',{ascending:false}).limit(1000),
     sb.from('social_automation_settings').select('*').eq('id',1).maybeSingle(),
@@ -97,10 +97,11 @@ async function load(){
     sb.from('social_program_facts').select('*').order('age_min'),
     sb.from('social_analytics').select('*').limit(5000),
     sb.from('social_publish_logs').select('*').order('created_at',{ascending:false}).limit(100),
-    sb.from('social_content_media').select('*').order('position',{ascending:true}).limit(3000)]);
-  const bad=[c,q,s,a,f,an,l,md].find(x=>x.error);
+    sb.from('social_content_media').select('*').order('position',{ascending:true}).limit(3000),
+    sb.from('social_account_daily').select('*').order('captured_on',{ascending:true}).limit(800)]);
+  const bad=[c,q,s,a,f,an,l,md,dy].find(x=>x.error);
   if(bad){$('page').innerHTML='<div class="card"><b>Could not load data.</b><p class="muted">'+esc(bad.error.message)+'</p></div>';throw bad.error}
-  S.content=c.data;S.queue=q.data;S.settings=s.data;S.accounts=a.data;S.facts=f.data;S.analytics=an.data;S.logs=l.data;S.media=md.data;
+  S.content=c.data;S.queue=q.data;S.settings=s.data;S.accounts=a.data;S.facts=f.data;S.analytics=an.data;S.logs=l.data;S.media=md.data;S.daily=dy.data;
 }
 const TABS=[['dashboard','Dashboard'],['calendar','Calendar'],['content','Content'],['failed','Failed posts'],['controls','Controls'],['facts','Program facts']];
 function render(){
@@ -117,8 +118,12 @@ function dashboard(){
   const sched=S.queue.filter(x=>x.status==='queued'&&ymd(x.scheduled_at)===today).length;
   const pub=S.queue.filter(x=>x.status==='published').length;
   const pend=S.content.filter(x=>x.status==='pending_approval').length;
-  const A=S.analytics,sum=k=>A.reduce((n,r)=>n+(r[k]||0),0);
+  // each daily snapshot is cumulative for its post, so only the newest snapshot of every post is counted
+  const latest={};S.analytics.forEach(r=>{if(!latest[r.queue_id]||r.captured_on>latest[r.queue_id].captured_on)latest[r.queue_id]=r});
+  const A=Object.values(latest),sum=k=>A.reduce((n,r)=>n+(r[k]||0),0);
   const has=A.length>0,reach=sum('reach'),eng=sum('likes')+sum('comments')+sum('shares')+sum('saves');
+  const igd=S.daily.filter(d=>d.platform==='instagram'),fbd=S.daily.filter(d=>d.platform==='facebook');
+  const fol=a=>a.length?a[a.length-1].followers:null,gain=a=>a.length>1?a[a.length-1].followers-a[0].followers:null;
   const st=S.settings,live=st.automation_enabled&&!st.publishing_paused;
   const nc=S.accounts.filter(a=>a.connection_status!=='connected').length;
   const kpi=(l,v,n)=>'<div class="card kpi"><small>'+l+'</small><b>'+v+'</b>'+(n?'<small>'+n+'</small>':'')+'</div>';
@@ -127,12 +132,26 @@ function dashboard(){
    (nc?'<div class="warn"><b>Instagram / Facebook not connected yet.</b> Posts can be prepared and approved, but cannot be published until the Meta connection is set up.</div>':'')+
    '<div class="grid">'+
    kpi('Scheduled today',sched)+kpi('Published (all time)',pub)+kpi('Failed',failedQ().length)+kpi('Pending approval',pend)+
-   kpi('Reach',has?reach.toLocaleString('en-IN'):'No data yet')+kpi('Impressions',has?sum('impressions').toLocaleString('en-IN'):'No data yet')+
+   kpi('Reach',has?reach.toLocaleString('en-IN'):'No data yet')+kpi('Views',has?sum('views').toLocaleString('en-IN'):'No data yet')+
    kpi('Engagement rate',has&&reach?(eng/reach*100).toFixed(1)+'%':'No data yet','likes+comments+shares+saves / reach')+
-   kpi('Follower growth','No data yet','needs Meta connection')+
+   kpi('Instagram followers',fol(igd)==null?'No data yet':fol(igd).toLocaleString('en-IN'),gain(igd)==null?'tracked daily from now':(gain(igd)>=0?'+':'')+gain(igd)+' since '+new Date(igd[0].captured_on).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))+kpi('Facebook followers',fol(fbd)==null?'No data yet':fol(fbd).toLocaleString('en-IN'))+
    kpi('Website visits','Phase 6','from Google Analytics')+kpi('Social media leads','Phase 6','attribution not built yet')+
    kpi('Demo bookings','Phase 6')+kpi('Admissions','Phase 6')+'</div>'+
+   topPosts(latest)+
    '<h3>Needs your approval</h3>'+contentTable(S.content.filter(x=>x.status==='pending_approval').slice(0,10),'Nothing waiting for approval.');
+}
+
+/* ---------- Top posts and what works ---------- */
+function topPosts(latest){
+  const rows=S.queue.filter(q=>q.status==='published'&&latest[q.id]).map(q=>{const c=S.content.find(x=>x.id===q.content_id)||{};const a=latest[q.id];
+    return {topic:c.topic||'?',format:c.format,platform:q.platform,reach:a.reach,views:a.views,likes:a.likes||0,comments:a.comments||0,shares:a.shares||0,saves:a.saves||0}});
+  const ig=rows.filter(r=>r.platform==='instagram'&&r.reach!=null);
+  if(!ig.length)return '<h3>How your posts are doing</h3><div class="card muted">Statistics appear after the nightly update (9 PM IST) once posts are live.</div>';
+  const byFmt={};ig.forEach(r=>{(byFmt[r.format]=byFmt[r.format]||[]).push(r)});
+  const avg=(a,k)=>Math.round(a.reduce((n,r)=>n+(r[k]||0),0)/a.length);
+  return '<h3>How your Instagram posts are doing</h3><div class="card" style="overflow:auto"><table><tr><th>Post</th><th>Type</th><th>Reach</th><th>Views</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Saves</th></tr>'+
+   ig.sort((a,b)=>b.reach-a.reach).slice(0,8).map(r=>'<tr><td>'+esc(r.topic)+'</td><td>'+esc(FORMATS[r.format]||r.format)+'</td><td><b>'+r.reach+'</b></td><td>'+(r.views??'-')+'</td><td>'+r.likes+'</td><td>'+r.comments+'</td><td>'+r.shares+'</td><td>'+r.saves+'</td></tr>').join('')+'</table></div>'+
+   '<div class="card" style="margin-top:10px"><b>Average reach by type</b><br>'+Object.entries(byFmt).map(([f,a])=>esc(FORMATS[f]||f)+': <b>'+avg(a,'reach')+'</b> ('+a.length+' posts)').join(' &nbsp;|&nbsp; ')+'<br><span class="muted">With few posts these averages are only a rough guide.</span></div>';
 }
 
 /* ---------- Content list ---------- */
