@@ -1,0 +1,348 @@
+[
+ {
+  "id": "clip01",
+  "title": "My child freezes when asked to speak",
+  "keywordLine": "Confidence for children grows with practice, not pressure.",
+  "script": "If your child freezes when speaking, don't worry. It's practice they need, not pressure. Try the one-sentence rule. Ask a question. Let them answer in just one sentence. Praise it. Tomorrow, ask for two. Small steps build a brave voice. Follow Next Move India for one speaking tip a day.",
+  "cards": [
+   {
+    "text": "One sentence",
+    "at": "one-sentence rule"
+   },
+   {
+    "text": "Praise it",
+    "at": "Praise it"
+   },
+   {
+    "text": "Two tomorrow",
+    "at": "ask for two"
+   }
+  ],
+  "keywords": [
+   "practice",
+   "pressure",
+   "brave"
+  ],
+  "hookEnd": 3.2,
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ],
+  "end": "follow",
+  "category": "parenting",
+  "contentType": "parenting"
+ },
+ {
+  "id": "clip02",
+  "title": "Stop saying umm",
+  "keywordLine": "Public speaking for kids gets clearer when they stop filling every silence.",
+  "script": "Do you say umm when you speak? Here are three fixes. One: pause. Silence sounds confident. Two: breathe out before your first word. Three: slow down. Fast speech makes more fillers. Practise one today. Follow Next Move India for one speaking tip a day.",
+  "cards": [
+   {
+    "num": 1,
+    "text": "Pause",
+    "at": "One pause"
+   },
+   {
+    "num": 2,
+    "text": "Breathe out first",
+    "at": "Two breathe"
+   },
+   {
+    "num": 3,
+    "text": "Slow down",
+    "at": "Three slow"
+   }
+  ],
+  "keywords": [
+   "umm",
+   "pause",
+   "confident"
+  ],
+  "hookEnd": 2.8,
+  "hashtags": [
+   "#KidsPublicSpeaking",
+   "#SpokenEnglishForKids",
+   "#PersonalityDevelopment",
+   "#NextMoveIndia"
+  ],
+  "end": "follow",
+  "category": "public_speaking",
+  "contentType": "educational"
+ },
+ {
+  "id": "clip03",
+  "title": "The 10-second introduction",
+  "keywordLine": "A kids public speaking tip: teach a 10 second introduction.",
+  "script": "Teach your child a ten-second introduction. Say your name. Say one thing you love. Say one thing you are learning. Smile. That is a complete introduction, and it works anywhere. Follow Next Move India for one speaking tip a day.",
+  "cards": [
+   {
+    "num": 1,
+    "text": "Your name",
+    "at": "Say your name"
+   },
+   {
+    "num": 2,
+    "text": "One thing you love",
+    "at": "Say one thing you love"
+   },
+   {
+    "num": 3,
+    "text": "One thing you are learning",
+    "at": "Say one thing you are"
+   }
+  ],
+  "keywords": [
+   "ten-second",
+   "introduction"
+  ],
+  "hookEnd": 3.0,
+  "hashtags": [
+   "#KidsPublicSpeaking",
+   "#SpokenEnglishForKids",
+   "#PersonalityDevelopment",
+   "#NextMoveIndia"
+  ],
+  "end": "follow",
+  "category": "public_speaking",
+  "contentType": "educational"
+ },
+ {
+  "id": "clip04",
+  "title": "Three words children mispronounce",
+  "keywordLine": "Spoken English for kids: three words children often mispronounce.",
+  "script": "Let's fix three words. Wednesday. Say it: WENZ-day. Comfortable: KUMF-ter-bul. Vegetable: VEJ-tuh-bul. Say them with your child at dinner today. Follow Next Move India for one speaking tip a day.",
+  "cards": [
+   {
+    "text": "Wednesday: WENZ-day",
+    "at": "Wednesday"
+   },
+   {
+    "text": "Comfortable: KUMF-ter-bul",
+    "at": "Comfortable"
+   },
+   {
+    "text": "Vegetable: VEJ-tuh-bul",
+    "at": "Vegetable"
+   }
+  ],
+  "keywords": [
+   "Wednesday",
+   "comfortable",
+   "vegetable"
+  ],
+  "hookEnd": 2.5,
+  "hashtags": [
+   "#KidsPublicSpeaking",
+   "#SpokenEnglishForKids",
+   "#PersonalityDevelopment",
+   "#NextMoveIndia"
+  ],
+  "end": "follow",
+  "category": "english_communication",
+  "contentType": "educational"
+ },
+ {
+  "id": "clip05",
+  "title": "Screen time to speaking time",
+  "keywordLine": "Parenting tip: turn screen time into speaking time.",
+  "script": "Turn screen time into speaking time. After a video, ask: what was your favourite part? Why? Tell me more. Two minutes of talking is real practice. Follow Next Move India for one speaking tip a day.",
+  "cards": [
+   {
+    "num": 1,
+    "text": "Favourite part?",
+    "at": "favourite part"
+   },
+   {
+    "num": 2,
+    "text": "Why?",
+    "at": "Why"
+   },
+   {
+    "num": 3,
+    "text": "Tell me more",
+    "at": "Tell me more"
+   }
+  ],
+  "keywords": [
+   "speaking",
+   "practice"
+  ],
+  "hookEnd": 2.6,
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ],
+  "end": "follow",
+  "category": "parenting",
+  "contentType": "parenting"
+ },
+ {
+  "id": "clip06",
+  "title": "The dinner table game",
+  "keywordLine": "Family dinner is free speaking practice for children.",
+  "script": "Try this at dinner. Everyone shares one good thing from the day. No interrupting. Ask one follow-up question. Five minutes, every day, and your child is practising speaking. Follow Next Move India for one speaking tip a day.",
+  "cards": [
+   {
+    "num": 1,
+    "text": "One good thing",
+    "at": "one good thing"
+   },
+   {
+    "num": 2,
+    "text": "No interrupting",
+    "at": "No interrupting"
+   },
+   {
+    "num": 3,
+    "text": "One follow-up question",
+    "at": "one follow-up"
+   }
+  ],
+  "keywords": [
+   "dinner",
+   "speaking"
+  ],
+  "hookEnd": 2.4,
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ],
+  "end": "follow",
+  "category": "parenting",
+  "contentType": "parenting"
+ },
+ {
+  "id": "clip07",
+  "title": "How to praise a shy speaker",
+  "keywordLine": "Confidence for children grows when effort gets noticed.",
+  "script": "Praise effort, not perfection. Say: I liked how you kept going. Notice the brave try. When mistakes feel safe, children speak up more. Follow Next Move India for one speaking tip a day.",
+  "cards": [
+   {
+    "text": "Praise effort",
+    "at": "Praise effort"
+   },
+   {
+    "text": "Notice the brave try",
+    "at": "Notice the brave"
+   }
+  ],
+  "keywords": [
+   "effort",
+   "brave",
+   "safe"
+  ],
+  "hookEnd": 2.2,
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ],
+  "end": "follow",
+  "category": "parenting",
+  "contentType": "parenting"
+ },
+ {
+  "id": "clip08",
+  "title": "Read aloud for five minutes",
+  "keywordLine": "Reading aloud helps children practise clear spoken English.",
+  "script": "Reading aloud builds clear speaking. Pick a book your child enjoys. Read one page aloud. Slow down at full stops. Praise one thing they did well. Five minutes is enough. Follow Next Move India for one speaking tip a day.",
+  "cards": [
+   {
+    "num": 1,
+    "text": "One page",
+    "at": "Read one page"
+   },
+   {
+    "num": 2,
+    "text": "Slow down",
+    "at": "Slow down"
+   },
+   {
+    "num": 3,
+    "text": "Praise one thing",
+    "at": "Praise one thing"
+   }
+  ],
+  "keywords": [
+   "aloud",
+   "clear"
+  ],
+  "hookEnd": 2.5,
+  "hashtags": [
+   "#KidsPublicSpeaking",
+   "#SpokenEnglishForKids",
+   "#PersonalityDevelopment",
+   "#NextMoveIndia"
+  ],
+  "end": "follow",
+  "category": "english_communication",
+  "contentType": "educational"
+ },
+ {
+  "id": "clip09",
+  "title": "A story in three sentences",
+  "keywordLine": "Public speaking for children is easier when they start with a story.",
+  "script": "Can your child tell a story in three sentences? Sentence one: what happened. Sentence two: what went wrong. Sentence three: how it ended. Try it with today's lunch. Follow Next Move India for one speaking tip a day.",
+  "cards": [
+   {
+    "num": 1,
+    "text": "What happened",
+    "at": "Sentence one"
+   },
+   {
+    "num": 2,
+    "text": "What went wrong",
+    "at": "Sentence two"
+   },
+   {
+    "num": 3,
+    "text": "How it ended",
+    "at": "Sentence three"
+   }
+  ],
+  "keywords": [
+   "story",
+   "three"
+  ],
+  "hookEnd": 2.8,
+  "hashtags": [
+   "#KidsPublicSpeaking",
+   "#SpokenEnglishForKids",
+   "#PersonalityDevelopment",
+   "#NextMoveIndia"
+  ],
+  "end": "follow",
+  "category": "public_speaking",
+  "contentType": "educational"
+ },
+ {
+  "id": "clip10",
+  "title": "Which program fits your child",
+  "keywordLine": "Online public speaking and spoken English programs for kids aged 3 to 17.",
+  "script": "Which Next Move India program fits your child? Ages three to five: Tiny Talkers Phonics Club. Six to eight: Smart Speakers Story World. Nine to twelve: Young Leaders Academy. Thirteen to seventeen: Elite Anchors and Influencers. Book a free demo at next move india dot org.",
+  "cards": [],
+  "keywords": [
+   "program",
+   "free",
+   "demo"
+  ],
+  "hookEnd": 3.0,
+  "hashtags": [
+   "#KidsPublicSpeaking",
+   "#SpokenEnglishForKids",
+   "#PersonalityDevelopment",
+   "#NextMoveIndia"
+  ],
+  "end": "programs",
+  "category": "programs_admissions",
+  "contentType": "promotional"
+ }
+]
