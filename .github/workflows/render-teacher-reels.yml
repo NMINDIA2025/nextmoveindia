@@ -6,6 +6,9 @@ name: Edit teacher video
 # "selftest" makes a practice clip with a computer voice instead, to check the editor works. It posts nothing.
 
 on:
+  push:
+    branches: [teacher-footage-editor]
+    paths: ['.github/workflows/render-teacher-reels.yml']
   workflow_dispatch:
     inputs:
       clip:
@@ -32,6 +35,10 @@ jobs:
   edit:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      CLIPID: ${{ github.event.inputs.clip || 'clip02' }}
+      SELFTEST: ${{ github.event.inputs.selftest || (github.event_name == 'push' && '1') || '0' }}
+      WHEN: ${{ github.event.inputs.when }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,7 +54,7 @@ jobs:
         working-directory: social
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Practice clip (selftest only)
-        if: ${{ github.event.inputs.selftest == '1' }}
+        if: ${{ env.SELFTEST == '1' }}
         run: |
           pip install --no-cache-dir torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           pip install --no-cache-dir kokoro==0.9.4 soundfile numpy
@@ -62,7 +69,7 @@ jobs:
           dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 selftest.wav)
           ffmpeg -y -loglevel error -f lavfi -i "gradients=s=720x1280:d=$dur:speed=0.02:c0=0x405A80:c1=0xB07A55" -i selftest.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest selftest.mp4
         env:
-          CLIP: ${{ github.event.inputs.clip }}
+          CLIP: ${{ env.CLIPID }}
       - name: Edit and add to dashboard
         working-directory: social/footage
         env:
@@ -71,16 +78,16 @@ jobs:
           NODE_PATH: ${{ github.workspace }}/social/node_modules
           OUT_DIR: ${{ github.workspace }}/out-teacher
         run: |
-          if [ "${{ github.event.inputs.selftest }}" = "1" ]; then
-            node run.cjs --clip "${{ github.event.inputs.clip }}" --video "${{ github.workspace }}/selftest.mp4"
+          if [ "$SELFTEST" = "1" ]; then
+            node run.cjs --clip "$CLIPID" --video "${{ github.workspace }}/selftest.mp4"
           else
-            node run.cjs --clip "${{ github.event.inputs.clip }}" --when "${{ github.event.inputs.when }}" --upload
+            node run.cjs --clip "$CLIPID" --when "$WHEN" --upload
           fi
       - name: Save practice result to the branch (selftest only)
-        if: ${{ github.event.inputs.selftest == '1' }}
+        if: ${{ env.SELFTEST == '1' }}
         run: |
           mkdir -p social/footage/selftest
-          cp out-teacher/${{ github.event.inputs.clip }}/reel.mp4 social/footage/selftest/reel.mp4
-          cp out-teacher/${{ github.event.inputs.clip }}/words.json social/footage/selftest/words.json
+          cp out-teacher/${{ env.CLIPID }}/reel.mp4 social/footage/selftest/reel.mp4
+          cp out-teacher/${{ env.CLIPID }}/words.json social/footage/selftest/words.json
           git config user.name "github-actions"; git config user.email "actions@github.com"
           git add social/footage/selftest; git commit -m "Teacher editor practice result"; git push origin HEAD:${GITHUB_REF_NAME}
