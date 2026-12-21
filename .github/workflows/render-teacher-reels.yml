@@ -6,9 +6,6 @@ name: Edit teacher video
 # "selftest" makes a practice clip with a computer voice instead, to check the editor works. It posts nothing.
 
 on:
-  push:
-    branches: [teacher-footage-editor]
-    paths: ['.github/workflows/render-teacher-reels.yml']
   workflow_dispatch:
     inputs:
       clip:
@@ -37,7 +34,7 @@ jobs:
     timeout-minutes: 45
     env:
       CLIPID: ${{ github.event.inputs.clip || 'clip02' }}
-      SELFTEST: ${{ github.event.inputs.selftest || (github.event_name == 'push' && '1') || '0' }}
+      SELFTEST: ${{ github.event.inputs.selftest || '0' }}
       WHEN: ${{ github.event.inputs.when }}
     steps:
       - uses: actions/checkout@v4
