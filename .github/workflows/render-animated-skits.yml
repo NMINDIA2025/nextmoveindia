@@ -5,6 +5,9 @@ name: Make animated skit reels
 # "selftest" = 1 only makes the video and saves it on the branch so it can be watched. It posts nothing.
 
 on:
+  push:
+    branches: [animated-skits]
+    paths: ['.github/workflows/render-animated-skits.yml']
   workflow_dispatch:
     inputs:
       skit:
@@ -32,8 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SKITS: ${{ github.event.inputs.skit || 'skit01' }}
-      SELFTEST: ${{ github.event.inputs.selftest || '0' }}
+      SKITS: ${{ github.event.inputs.skit || 'skit01 skit02' }}
+      SELFTEST: ${{ github.event.inputs.selftest || (github.event_name == 'push' && '1') || '0' }}
       WHEN: ${{ github.event.inputs.when }}
     steps:
       - uses: actions/checkout@v4
