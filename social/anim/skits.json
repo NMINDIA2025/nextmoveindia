@@ -1,23 +1,341 @@
 [
- {"id":"skit01","title":"The silent answer","hook":"POV: Your child knows the answer but goes silent","category":"parenting","contentType":"parenting",
-  "keywordLine":"Confidence for children: why a shy child goes silent, and a one-sentence fix.",
-  "lines":[
-   {"who":"riya","text":"Aarav, what is the capital of India?","mood":"happy"},
-   {"who":"aarav","text":"Umm... I know it... but...","mood":"worried"},
-   {"who":"riya","text":"But what?","mood":"happy"},
-   {"who":"aarav","text":"Everyone is looking at me.","mood":"worried"},
-   {"who":"riya","text":"Try this. Look at three friendly faces, and say just one sentence.","mood":"happy"},
-   {"who":"aarav","text":"New Delhi is the capital of India!","mood":"happy"},
-   {"who":"riya","text":"Perfect! One sentence is enough to start.","mood":"happy"}],
-  "takeaway":"Shy child? Start with ONE sentence.","hashtags":["#ParentingTips","#ConfidentKids","#KidsPublicSpeaking","#NextMoveIndia"]},
- {"id":"skit02","title":"The umm counter","hook":"How many umms can you count?","category":"public_speaking","contentType":"educational",
-  "keywordLine":"Public speaking for kids: how to stop saying umm.",
-  "lines":[
-   {"who":"aarav","text":"Today I will talk about my umm favourite animal.","mood":"worried"},
-   {"who":"riya","text":"Aarav, you said umm. Let's try a pause instead.","mood":"happy"},
-   {"who":"aarav","text":"A pause? Like, being silent?","mood":"worried"},
-   {"who":"riya","text":"Yes! Silence sounds confident. Breathe out, then start.","mood":"happy"},
-   {"who":"aarav","text":"My favourite animal is the elephant.","mood":"happy"},
-   {"who":"riya","text":"Wow! No umm at all!","mood":"happy"}],
-  "takeaway":"Replace UMM with a pause.","hashtags":["#KidsPublicSpeaking","#SpokenEnglishForKids","#PersonalityDevelopment","#NextMoveIndia"]}
+ {
+  "id": "skit01",
+  "title": "The silent answer",
+  "hook": "POV: Your child knows the answer but goes silent",
+  "category": "parenting",
+  "contentType": "parenting",
+  "keywordLine": "Confidence for children: why a shy child goes silent, and a one-sentence fix.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Aarav, what is the capital of India?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Umm... I know it... but...",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "But what?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Everyone is looking at me.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Try this. Look at three friendly faces, and say just one sentence.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "New Delhi is the capital of India!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Perfect! One sentence is enough to start.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Shy child? Start with ONE sentence.",
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit02",
+  "title": "The umm counter",
+  "hook": "How many umms can you count?",
+  "category": "public_speaking",
+  "contentType": "educational",
+  "keywordLine": "Public speaking for kids: how to stop saying umm.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "Today I will talk about my umm favourite animal.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Aarav, you said umm. Let's try a pause instead.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "A pause? Like, being silent?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Yes! Silence sounds confident. Breathe out, then start.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "My favourite animal is the elephant.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Wow! No umm at all!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Replace UMM with a pause.",
+  "hashtags": [
+   "#KidsPublicSpeaking",
+   "#SpokenEnglishForKids",
+   "#PersonalityDevelopment",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit03",
+  "title": "One word answers",
+  "hook": "POV: You ask about school and hear \"Fine.\"",
+  "category": "parenting",
+  "contentType": "parenting",
+  "keywordLine": "Communication skills for kids: how to get more than a one word answer.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Aarav, how was school today?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Fine.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "What was the best part?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Nothing.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Try this. Tell me one thing that made you smile.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "We played a story game, and I was the hero!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "See? A better question gets a better answer.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Ask a SPECIFIC question, not \"how was school?\"",
+  "hashtags": [
+   "#ParentingTips",
+   "#CommunicationSkills",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit04",
+  "title": "Walk, don't run",
+  "hook": "Why does your child speak SO fast on stage?",
+  "category": "public_speaking",
+  "contentType": "educational",
+  "keywordLine": "Public speaking for kids: how to slow down when nervous.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "Hello everyone my name is Aarav and I like cricket and thank you!",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Whoa, Aarav. That was a race!",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I was nervous. I wanted it to end.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Speak like you walk, not like you run. Pause after each sentence.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Hello everyone. My name is Aarav.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Beautiful! Now everyone can understand you.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Nervous? Pause after every sentence.",
+  "hashtags": [
+   "#PublicSpeaking",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit05",
+  "title": "Praise the try",
+  "hook": "One sentence that makes kids brave",
+  "category": "parenting",
+  "contentType": "parenting",
+  "keywordLine": "Confidence for children: what to say after a wobbly speech.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "I forgot my last line. I am so bad at this.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Aarav, I am proud that you stood up and tried.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "But I made a mistake.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Mistakes are how speakers grow. What will you do next time?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I will practise my last line twice!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "That is the spirit!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Praise the TRY, not just the result.",
+  "hashtags": [
+   "#ParentingTips",
+   "#GrowthMindset",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit06",
+  "title": "Start with a story",
+  "hook": "The boring way vs the brave way to start a speech",
+  "category": "public_speaking",
+  "contentType": "educational",
+  "keywordLine": "Public speaking for kids: a simple way to start any speech.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "Today I will talk about my pet.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Hmm. Let's make the first line exciting. Start with a story.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "A story? Like what?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "What happened when you first met your pet?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "One morning, a tiny puppy jumped into my school bag!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Now everyone wants to hear more!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Start with a story, not a statement.",
+  "hashtags": [
+   "#PublicSpeaking",
+   "#StorytellingForKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit07",
+  "title": "Eyes up",
+  "hook": "Does your child talk to the floor?",
+  "category": "public_speaking",
+  "contentType": "educational",
+  "keywordLine": "Public speaking for kids: how to make eye contact when shy.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "My favourite festival is Diwali.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Aarav, who are you talking to?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Umm, the floor?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Let's try the friendly wall trick. Pick one spot on the back wall and talk to it.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "My favourite festival is Diwali!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Now you look confident!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Shy? Talk to a spot on the back wall.",
+  "hashtags": [
+   "#PublicSpeaking",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ }
 ]

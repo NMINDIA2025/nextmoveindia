@@ -5,6 +5,9 @@ name: Make animated skit reels
 # "selftest" = 1 only makes the video and saves it on the branch so it can be watched. It posts nothing.
 
 on:
+  push:
+    branches: [skits-schedule]
+    paths: ['social/anim/RUN_NOW']
   workflow_dispatch:
     inputs:
       skit:
@@ -32,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SKITS: ${{ github.event.inputs.skit || 'skit01' }}
+      SKITS: ${{ github.event.inputs.skit || 'skit01@2026-12-23T12:10:00+05:30 skit02@2026-12-24T12:10:00+05:30 skit03@2026-12-25T12:10:00+05:30 skit04@2026-12-26T12:10:00+05:30 skit05@2026-12-27T12:10:00+05:30 skit06@2026-12-28T12:10:00+05:30 skit07@2026-12-29T12:10:00+05:30' }}
       SELFTEST: ${{ github.event.inputs.selftest || '0' }}
       WHEN: ${{ github.event.inputs.when }}
     steps:
@@ -59,14 +62,16 @@ jobs:
           NODE_PATH: ${{ github.workspace }}/social/node_modules
           OUT_DIR: ${{ github.workspace }}/out-skits
         run: |
-          for s in $SKITS; do
+          # SKITS can be "skit01" or several like "skit03@2026-12-25T12:10:00+05:30 skit04@2026-12-26T12:10:00+05:30"
+          for item in $SKITS; do
+            s="${item%%@*}"; w="$WHEN"; [ "$item" != "$s" ] && w="${item#*@}"
             if [ "$SELFTEST" = "1" ]; then node run.cjs --skit "$s"
-            else node run.cjs --skit "$s" --when "$WHEN" --upload; fi
+            else node run.cjs --skit "$s" --when "$w" --upload; fi
           done
       - name: Save practice videos to the branch (test runs only)
         if: ${{ env.SELFTEST == '1' }}
         run: |
           mkdir -p social/anim/selftest
-          for s in $SKITS; do cp out-skits/$s/reel.mp4 social/anim/selftest/$s.mp4; done
+          for item in $SKITS; do s="${item%%@*}"; cp out-skits/$s/reel.mp4 social/anim/selftest/$s.mp4; done
           git config user.name "github-actions"; git config user.email "actions@github.com"
           git add social/anim/selftest; git commit -m "Animated skit test videos"; git push origin HEAD:${GITHUB_REF_NAME}
