@@ -4,7 +4,7 @@ import sys, json, os, subprocess, numpy as np, soundfile as sf
 skit = json.load(open(sys.argv[1])); out = sys.argv[2]; fake = '--fake' in sys.argv
 os.makedirs(out, exist_ok=True)
 SR, FPS = 24000, 30
-HOOK, TAKE, END, GAP = 2.6, 3.4, 3.8, 0.28
+HOOK, TAKE, END, GAP = 2.6, 3.4, 4.6, 0.28
 VOICE = {'riya': ('af_heart', 0.98, 1.0), 'aarav': ('am_michael', 1.05, 1.16)}   # voice, speed, pitch factor
 if not fake:
     from kokoro import KPipeline

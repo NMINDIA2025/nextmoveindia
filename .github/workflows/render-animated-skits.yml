@@ -5,6 +5,9 @@ name: Make animated skit reels
 # "selftest" = 1 only makes the video and saves it on the branch so it can be watched. It posts nothing.
 
 on:
+  push:
+    branches: [skits-28]
+    paths: ['social/anim/RUN_NOW']
   workflow_dispatch:
     inputs:
       skit:
@@ -30,9 +33,9 @@ concurrency:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     env:
-      SKITS: ${{ github.event.inputs.skit || 'skit01' }}
+      SKITS: ${{ github.event.inputs.skit || 'skit08@2026-12-23T08:10:00+05:30 skit01@2026-12-23T12:10:00+05:30 skit15@2026-12-23T16:20:00+05:30 skit22@2026-12-23T20:10:00+05:30 skit09@2026-12-24T08:10:00+05:30 skit02@2026-12-24T12:10:00+05:30 skit16@2026-12-24T16:20:00+05:30 skit23@2026-12-24T20:10:00+05:30 skit10@2026-12-25T08:10:00+05:30 skit03@2026-12-25T12:10:00+05:30 skit17@2026-12-25T16:20:00+05:30 skit24@2026-12-25T20:10:00+05:30 skit11@2026-12-26T08:10:00+05:30 skit04@2026-12-26T12:10:00+05:30 skit18@2026-12-26T16:20:00+05:30 skit25@2026-12-26T20:10:00+05:30 skit12@2026-12-27T08:10:00+05:30 skit05@2026-12-27T12:10:00+05:30 skit19@2026-12-27T16:20:00+05:30 skit26@2026-12-27T20:10:00+05:30 skit13@2026-12-28T08:10:00+05:30 skit06@2026-12-28T12:10:00+05:30 skit20@2026-12-28T16:20:00+05:30 skit27@2026-12-28T20:10:00+05:30 skit14@2026-12-29T08:10:00+05:30 skit07@2026-12-29T12:10:00+05:30 skit21@2026-12-29T16:20:00+05:30 skit28@2026-12-29T20:10:00+05:30' }}
       SELFTEST: ${{ github.event.inputs.selftest || '0' }}
       WHEN: ${{ github.event.inputs.when }}
     steps:

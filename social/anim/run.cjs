@@ -17,7 +17,7 @@ const sb = async (p, o = {}) => { const r = await fetch(SB + p, { ...o, headers:
   const utm = 'skit_' + id, mp4 = path.join(dir, 'reel.mp4');
   const lines = skit.lines.map(l => `${l.who === 'riya' ? 'Coach Riya' : 'Aarav'}: ${l.text}`).join('\n');
   const row = { campaign_id: '4446d32d-7407-4947-93ad-7dd9186071a7', category: skit.category, content_type: skit.contentType, format: 'ig_reel', topic: skit.title, hook: skit.hook,
-    script: `Animated skit. ${lines}`, caption_instagram: `${skit.keywordLine}\n\n${skit.hook}\n\nSave this for your child's next practice, and send it to another parent.\n\nFollow @_nextmoveindia_ for one speaking tip a day.`,
+    script: `Animated skit. ${lines}`, caption_instagram: `${skit.keywordLine}\n\n${skit.hook}\n\n${skit.parentLine||''}\n\nSave this for your child's next practice, and send it to another parent.\n\nCoach Riya and Aarav are cartoon characters. Book a free demo class at nextmoveindia.org (link in bio).\n\nFollow @_nextmoveindia_ for one speaking tip a day.`,
     caption_facebook: `${skit.keywordLine}\n\n${skit.hook}\n\nBook a free demo class: https://nextmoveindia.org/?utm_source=facebook&utm_medium=social&utm_campaign=launch_30d&utm_content=${utm}`,
     cta: 'Book a free demo class at nextmoveindia.org', hashtags: skit.hashtags, visual_direction: 'Original cartoon characters (Coach Riya and Aarav) with voices. Animated, not real people.', target_audience: 'Parents of children aged 3-17',
     objective: 'Reach, shares and demo enquiries', language: 'english', platforms: ['instagram', 'facebook'], status: 'pending_approval', scheduled_at: when, utm_content: utm, source: 'template' };

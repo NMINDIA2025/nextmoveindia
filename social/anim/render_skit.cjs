@@ -64,14 +64,14 @@ const html = `<!doctype html><meta charset="utf-8"><style>
 #rib .dot{width:34px;height:34px;border-radius:50%;background:#E87524;margin-bottom:10px;display:flex;align-items:center;justify-content:center;color:#FFF8EC;font-size:22px;font-weight:900}
 #take,#end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:44px;color:#FFF8EC;text-align:center;padding:0 70px;z-index:4}
 #take{background:rgba(16,29,53,.9)}#take .k{font-size:44px;color:#F5BC42;font-weight:800;letter-spacing:5px}#take .t{font-size:104px;font-weight:900;line-height:1.08}#take .t i{font-style:normal;color:#F5BC42}
-#end{background:#101D35}#end .brand{font-size:92px;font-weight:900}#end .brand i{color:#F5BC42;font-style:normal}#end .tag{font-size:46px;color:#F5BC42;font-weight:800}
+#end{background:#101D35}#end .brand{font-size:92px;font-weight:900}#end .brand i{color:#F5BC42;font-style:normal}#end .pl{font-size:50px;font-weight:800;line-height:1.2;color:#FFF8EC;max-width:900px}#end .tag{font-size:46px;color:#F5BC42;font-weight:800}
 #end .pill{white-space:nowrap;background:#E87524;font-size:54px;font-weight:900;padding:26px 54px;border-radius:60px}#end .site{font-size:52px;font-weight:800}
 #end .row{display:flex;gap:20px;align-items:center;font-size:42px;font-weight:800;background:rgba(255,248,236,.08);padding:12px 26px;border-radius:20px;width:100%;text-align:left}#end .row b{color:#F5BC42;min-width:150px}
 #bar{position:absolute;left:0;bottom:0;height:10px;background:#F5BC42;z-index:6}
 </style><body>
 <svg id="scene" viewBox="0 0 ${W} ${H}"><defs>
- <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B3160"/><stop offset="1" stop-color="#0E1B38"/></linearGradient>
- <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B4423"/><stop offset="1" stop-color="#2B1A0D"/></linearGradient>
+ <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop id="w0" offset="0" stop-color="#1B3160"/><stop id="w1" offset="1" stop-color="#0E1B38"/></linearGradient>
+ <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop id="f0" offset="0" stop-color="#6B4423"/><stop id="f1" offset="1" stop-color="#2B1A0D"/></linearGradient>
  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6EC1F2"/><stop offset="1" stop-color="#FDE7B0"/></linearGradient>
  <radialGradient id="sun" cx=".7" cy=".3" r=".7"><stop offset="0" stop-color="#FFF3C0" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3C0" stop-opacity="0"/></radialGradient>
  <linearGradient id="hairR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A2418"/><stop offset="1" stop-color="#120A06"/></linearGradient>
@@ -81,7 +81,7 @@ const html = `<!doctype html><meta charset="utf-8"><style>
  <g id="cam">
   <rect x="-700" y="0" width="${W + 1400}" height="1300" fill="url(#wall)"/>
   <g filter="url(#blur)"><rect x="60" y="250" width="380" height="360" rx="20" fill="url(#sky)" stroke="#F5BC42" stroke-width="10"/><rect x="60" y="250" width="380" height="360" rx="20" fill="url(#sun)"/><path d="M250 250V610M60 430H440" stroke="#F5BC42" stroke-width="8"/><ellipse cx="170" cy="340" rx="60" ry="22" fill="#fff" opacity=".8"/><ellipse cx="330" cy="500" rx="70" ry="24" fill="#fff" opacity=".7"/></g>
-  <rect x="640" y="300" width="360" height="240" rx="14" fill="#0E3B2E" stroke="#C48A4A" stroke-width="14"/><text x="680" y="400" font-size="52" font-weight="900" fill="#FFF8EC" font-family="Inter,Arial">Speak up!</text><path d="M680 450 Q760 420 860 452" stroke="#F5BC42" stroke-width="7" fill="none"/><rect x="660" y="540" width="320" height="12" rx="6" fill="#C48A4A"/>
+  <rect x="640" y="300" width="360" height="240" rx="14" fill="#0E3B2E" stroke="#C48A4A" stroke-width="14"/><text x="680" y="492" font-size="46" font-weight="900" fill="#FFF8EC" font-family="Inter,Arial" id="boardT">Speak up!</text><path d="M680 512 Q760 500 860 514" stroke="#F5BC42" stroke-width="7" fill="none"/><rect x="660" y="540" width="320" height="12" rx="6" fill="#C48A4A"/>
   <rect x="-30" y="720" width="250" height="14" rx="7" fill="#7A4B22"/><rect x="0" y="650" width="22" height="70" fill="#E87524"/><rect x="26" y="660" width="20" height="60" fill="#F5BC42"/><rect x="50" y="640" width="24" height="80" fill="#4B7BE5"/><rect x="78" y="668" width="18" height="52" fill="#E85D75"/>
   <g transform="translate(980 770)"><path d="M0 0 Q-60 -80 -20 -170 Q10 -90 0 0 M0 0 Q60 -90 40 -190 Q-10 -90 0 0 M0 0 Q0 -120 10 -210 Q-4 -100 0 0" fill="#2E9E5B"/><path d="M-34 0H34L24 80H-24Z" fill="#E87524"/></g>
   <rect x="-700" y="1290" width="${W + 1400}" height="700" fill="url(#floor)"/><rect x="-700" y="1282" width="${W + 1400}" height="14" fill="#E87524"/>
@@ -99,7 +99,10 @@ const $=s=>document.querySelector(s),ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,
 const els={riya:$('#riyaW'),aarav:$('#aaravW')},base={riya:[330,880,1.55],aarav:[790,950,1.2]},focus={riya:[330,880],aarav:[790,930]};
 const esc=s=>s.replace(/&/g,'&amp;');
 function hookHtml(h){const w=h.split(' ');return w.map((x,i)=>/^(POV:|silent|umm|ONE)/i.test(x)||i===w.length-1?'<b>'+x+'</b>':x).join(' ');}
-$('#hook').innerHTML=hookHtml(SK.hook);$('#title').textContent='EPISODE · '+SK.title.toUpperCase();
+$('#hook').innerHTML=hookHtml(SK.hook);$('#title').textContent=(SK.series||'SPEAK LIKE A PRO');
+const TH={class:['#1B3160','#0E1B38','#6B4423','#2B1A0D'],home:['#9A6B45','#5A3922','#B98458','#6A4528'],stage:['#4A2380','#160A30','#3A2416','#0F0804']}[SK.theme||'class'];
+['w0','w1','f0','f1'].forEach((id,i)=>document.getElementById(id).setAttribute('stop-color',TH[i]));
+if(SK.board)document.getElementById('boardT').textContent=SK.board;
 function pose(id,t,speaking,env,mood,lookAt,lineT){
   const g=els[id],b=base[id],c=g.querySelector('.head'),m=g.querySelector('.mo'),mt=g.querySelector('.mt'),te=g.querySelector('.teeth');
   const bob=Math.sin(t*2.4+(id==='riya'?0:1.7))*5,sc=b[2]*(speaking?1.03+0.02*env:1);
@@ -156,7 +159,7 @@ window.draw=function(t){
     const w=SK.takeaway.split(' ');take.innerHTML='<div class="k">REMEMBER</div><div class="t">'+w.map((x,i)=>/^[A-Z]{3,}|ONE|UMM|pause/.test(x)?'<i>'+x+'</i>':x).join(' ')+'</div>';}else take.style.display='none';
   const es=TL.takeStart+TL.takeDur;
   if(t>=es){end.style.display='flex';end.style.opacity=ease((t-es)/0.35);const pu=1+0.04*Math.sin((t-es)*9);
-    end.innerHTML='<div class="brand">Next Move <i>India</i></div><div class="tag">Learn. Express. Communicate.</div>'+PROG.map(r=>'<div class="row"><b>Ages '+r[0]+'</b><span>'+esc(r[1])+'</span></div>').join('')+'<div class="pill" style="transform:scale('+pu+')">Book a free demo class</div><div class="site">nextmoveindia.org</div>';}else end.style.display='none';
+    end.innerHTML='<div class="brand">Next Move <i>India</i></div><div class="pl">'+esc(SK.parentLine||'')+'</div><div class="tag">Learn. Express. Communicate.</div>'+PROG.map(r=>'<div class="row"><b>Ages '+r[0]+'</b><span>'+esc(r[1])+'</span></div>').join('')+'<div class="pill" style="transform:scale('+pu+')">Book a free demo class</div><div class="site">nextmoveindia.org</div>';}else end.style.display='none';
 };
 </script>`;
 
@@ -164,6 +167,7 @@ window.draw=function(t){
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   await page.setContent(html); await page.waitForTimeout(300);
+  if (process.env.SNAP) { for (const t of process.env.SNAP.split(',')) { await page.evaluate(x => window.draw(x), +t); await page.screenshot({ path: path.join(dir, 'snap_' + t + '.png') }); } await browser.close(); return; }
   const n = Math.ceil(TL.total * FPS);
   const ff = spawn('ffmpeg', ['-y', '-loglevel', process.env.FFLOG || 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', path.join(dir, 'track.wav'),
     '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100', '-map', '0:v', '-map', '1:a', '-t', String(TL.total), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
