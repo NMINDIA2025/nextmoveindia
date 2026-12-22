@@ -1,0 +1,23 @@
+[
+ {"id":"skit01","title":"The silent answer","hook":"POV: Your child knows the answer but goes silent","category":"parenting","contentType":"parenting",
+  "keywordLine":"Confidence for children: why a shy child goes silent, and a one-sentence fix.",
+  "lines":[
+   {"who":"riya","text":"Aarav, what is the capital of India?","mood":"happy"},
+   {"who":"aarav","text":"Umm... I know it... but...","mood":"worried"},
+   {"who":"riya","text":"But what?","mood":"happy"},
+   {"who":"aarav","text":"Everyone is looking at me.","mood":"worried"},
+   {"who":"riya","text":"Try this. Look at three friendly faces, and say just one sentence.","mood":"happy"},
+   {"who":"aarav","text":"New Delhi is the capital of India!","mood":"happy"},
+   {"who":"riya","text":"Perfect! One sentence is enough to start.","mood":"happy"}],
+  "takeaway":"Shy child? Start with ONE sentence.","hashtags":["#ParentingTips","#ConfidentKids","#KidsPublicSpeaking","#NextMoveIndia"]},
+ {"id":"skit02","title":"The umm counter","hook":"How many umms can you count?","category":"public_speaking","contentType":"educational",
+  "keywordLine":"Public speaking for kids: how to stop saying umm.",
+  "lines":[
+   {"who":"aarav","text":"Today I will talk about my umm favourite animal.","mood":"worried"},
+   {"who":"riya","text":"Aarav, you said umm. Let's try a pause instead.","mood":"happy"},
+   {"who":"aarav","text":"A pause? Like, being silent?","mood":"worried"},
+   {"who":"riya","text":"Yes! Silence sounds confident. Breathe out, then start.","mood":"happy"},
+   {"who":"aarav","text":"My favourite animal is the elephant.","mood":"happy"},
+   {"who":"riya","text":"Wow! No umm at all!","mood":"happy"}],
+  "takeaway":"Replace UMM with a pause.","hashtags":["#KidsPublicSpeaking","#SpokenEnglishForKids","#PersonalityDevelopment","#NextMoveIndia"]}
+]
