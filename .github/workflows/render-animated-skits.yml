@@ -1,0 +1,75 @@
+name: Make animated skit reels
+
+# Makes a cartoon reel with two voices (Coach Riya and Aarav) and, if asked, adds it to the dashboard as "pending approval".
+# Run it: choose the skit id (skit01, skit02 ...) and the post time, for example 2026-12-24T13:30:00+05:30.
+# "selftest" = 1 only makes the video and saves it on the branch so it can be watched. It posts nothing.
+
+on:
+  push:
+    branches: [animated-skits]
+    paths: ['.github/workflows/render-animated-skits.yml']
+  workflow_dispatch:
+    inputs:
+      skit:
+        description: "Skit id, for example skit01"
+        required: true
+        default: "skit01"
+      when:
+        description: "Post time with timezone, for example 2026-12-24T13:30:00+05:30"
+        required: false
+        default: ""
+      selftest:
+        description: "1 = only make the video, do not add it to the dashboard"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-animated-skits
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SKITS: ${{ github.event.inputs.skit || 'skit01 skit02' }}
+      SELFTEST: ${{ github.event.inputs.selftest || (github.event_name == 'push' && '1') || '0' }}
+      WHEN: ${{ github.event.inputs.when }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y fonts-inter ffmpeg espeak-ng
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install free voices
+        run: |
+          pip install --no-cache-dir torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir kokoro==0.9.4 soundfile numpy
+      - name: Install renderer
+        working-directory: social
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Make the reels
+        working-directory: social/anim
+        env:
+          SUPABASE_URL: https://qsibsuhejremcbzpmhwt.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NODE_PATH: ${{ github.workspace }}/social/node_modules
+          OUT_DIR: ${{ github.workspace }}/out-skits
+        run: |
+          for s in $SKITS; do
+            if [ "$SELFTEST" = "1" ]; then node run.cjs --skit "$s"
+            else node run.cjs --skit "$s" --when "$WHEN" --upload; fi
+          done
+      - name: Save practice videos to the branch (test runs only)
+        if: ${{ env.SELFTEST == '1' }}
+        run: |
+          mkdir -p social/anim/selftest
+          for s in $SKITS; do cp out-skits/$s/reel.mp4 social/anim/selftest/$s.mp4; done
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add social/anim/selftest; git commit -m "Animated skit test videos"; git push origin HEAD:${GITHUB_REF_NAME}
