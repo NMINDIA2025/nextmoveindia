@@ -49,7 +49,11 @@
    "#ConfidentKids",
    "#KidsPublicSpeaking",
    "#NextMoveIndia"
-  ]
+  ],
+  "series": "SPEAK LIKE A PRO",
+  "theme": "class",
+  "board": "Speak up!",
+  "parentLine": "Shy is not weak. A child just needs a first sentence."
  },
  {
   "id": "skit02",
@@ -96,7 +100,11 @@
    "#SpokenEnglishForKids",
    "#PersonalityDevelopment",
    "#NextMoveIndia"
-  ]
+  ],
+  "series": "SPEAK LIKE A PRO",
+  "theme": "class",
+  "board": "Speak up!",
+  "parentLine": "Fillers fade when children learn to pause."
  },
  {
   "id": "skit03",
@@ -148,7 +156,11 @@
    "#CommunicationSkills",
    "#KidsPublicSpeaking",
    "#NextMoveIndia"
-  ]
+  ],
+  "series": "SPEAK LIKE A PRO",
+  "theme": "class",
+  "board": "Speak up!",
+  "parentLine": "Better questions at home start better conversations."
  },
  {
   "id": "skit04",
@@ -195,7 +207,11 @@
    "#ConfidentKids",
    "#KidsPublicSpeaking",
    "#NextMoveIndia"
-  ]
+  ],
+  "series": "SPEAK LIKE A PRO",
+  "theme": "class",
+  "board": "Speak up!",
+  "parentLine": "Calm, clear speaking can be taught step by step."
  },
  {
   "id": "skit05",
@@ -242,7 +258,11 @@
    "#GrowthMindset",
    "#KidsPublicSpeaking",
    "#NextMoveIndia"
-  ]
+  ],
+  "series": "SPEAK LIKE A PRO",
+  "theme": "class",
+  "board": "Speak up!",
+  "parentLine": "Children try again when the try is celebrated."
  },
  {
   "id": "skit06",
@@ -289,7 +309,11 @@
    "#StorytellingForKids",
    "#KidsPublicSpeaking",
    "#NextMoveIndia"
-  ]
+  ],
+  "series": "SPEAK LIKE A PRO",
+  "theme": "class",
+  "board": "Speak up!",
+  "parentLine": "Every great talk begins with a great first line."
  },
  {
   "id": "skit07",
@@ -334,6 +358,1016 @@
   "hashtags": [
    "#PublicSpeaking",
    "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ],
+  "series": "SPEAK LIKE A PRO",
+  "theme": "class",
+  "board": "Speak up!",
+  "parentLine": "Eye contact is a habit children can build."
+ },
+ {
+  "id": "skit08",
+  "title": "Hiding from guests",
+  "series": "DOES YOUR CHILD DO THIS?",
+  "theme": "home",
+  "board": "Hello!",
+  "hook": "Relatives arrive. Your child disappears.",
+  "category": "parenting",
+  "contentType": "parenting",
+  "keywordLine": "Confidence for children: what to do when your child hides from guests.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Aarav, your uncle wants to hear about your day.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I will go to my room.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "What are you afraid of?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I don't know what to say first.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Use the three step hello. Smile, say hello, share one fun fact.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Hello Uncle! Did you know octopuses have three hearts?",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Look at your uncle's face. He is so impressed!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Give your child a FIRST sentence.",
+  "parentLine": "Confidence starts with knowing what to say first.",
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit09",
+  "title": "The back row test",
+  "series": "DOES YOUR CHILD DO THIS?",
+  "theme": "home",
+  "board": "Louder!",
+  "hook": "Your child knows the answer. Nobody can hear it.",
+  "category": "public_speaking",
+  "contentType": "educational",
+  "keywordLine": "Public speaking for kids: how to speak louder without shouting.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Aarav, please read your answer aloud.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "It is the water cycle, I think.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "I could barely hear you. Try the back row test.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "What is that?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Imagine you are speaking to someone in the very last row.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "The water cycle has three steps!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Now the whole room can hear you!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Speak to the BACK ROW.",
+  "parentLine": "A clear voice is a skill, and skills can be practised.",
+  "hashtags": [
+   "#PublicSpeaking",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit10",
+  "title": "Afraid of mistakes",
+  "series": "DOES YOUR CHILD DO THIS?",
+  "theme": "home",
+  "board": "English",
+  "hook": "Is your child afraid to speak English?",
+  "category": "english_communication",
+  "contentType": "parenting",
+  "keywordLine": "Spoken English for kids: how to stop the fear of making mistakes.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "I want to say it in English, but what if I make a mistake?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Every speaker makes mistakes while learning.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Even you?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Of course! I once said, I am having two brothers.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Ha! You mean, I have two brothers!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Exactly. Say it, fix it, move on.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Speak FIRST. Perfect later.",
+  "parentLine": "Children speak more when mistakes feel safe.",
+  "hashtags": [
+   "#SpokenEnglishForKids",
+   "#ParentingTips",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit11",
+  "title": "Game to story",
+  "series": "DOES YOUR CHILD DO THIS?",
+  "theme": "home",
+  "board": "Story",
+  "hook": "Your child talks for hours about games. Then goes quiet in class.",
+  "category": "english_communication",
+  "contentType": "educational",
+  "keywordLine": "Communication skills for kids: turn what they love into a story.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Aarav, tell me about your game.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Level seven, boss, dragon, jump, boom!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Those are great words. Now tell it as a story.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "First, I found a map. Then a dragon appeared. Finally, I won!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Beginning, middle, end. That is a story!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Beginning. Middle. END.",
+  "parentLine": "What children love is the easiest way to teach them to speak.",
+  "hashtags": [
+   "#CommunicationSkills",
+   "#StorytellingForKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit12",
+  "title": "Annual day nerves",
+  "series": "DOES YOUR CHILD DO THIS?",
+  "theme": "home",
+  "board": "Annual Day",
+  "hook": "Annual day is next week. Your child is panicking.",
+  "category": "public_speaking",
+  "contentType": "parenting",
+  "keywordLine": "Stage fright in kids: a calm breathing trick before a school speech.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "My legs are shaking. I cannot go on stage.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Let's breathe. In for four, out for four.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "In... and out. A bit better.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Now say only your first line, slowly.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Good morning, everyone.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Practise that line until it feels like home.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Practise the FIRST line most.",
+  "parentLine": "Stage fear shrinks with small, calm practice.",
+  "hashtags": [
+   "#StageFright",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit13",
+  "title": "Never compare",
+  "series": "DOES YOUR CHILD DO THIS?",
+  "theme": "home",
+  "board": "Be you",
+  "hook": "Never say: why can't you speak like your cousin?",
+  "category": "parenting",
+  "contentType": "parenting",
+  "keywordLine": "Parenting tip: why comparing children hurts their confidence.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Aarav, why so quiet today?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Everyone says my cousin speaks better than me.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "You only need to compare yourself with yourself.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Like how?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Yesterday you said one sentence. Today?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Today I said three!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "That is real progress. Be proud!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Compare with YESTERDAY, not cousins.",
+  "parentLine": "Children grow when they feel safe, not judged.",
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit14",
+  "title": "A kinder question",
+  "series": "DOES YOUR CHILD DO THIS?",
+  "theme": "home",
+  "board": "Ask me",
+  "hook": "Why don't you speak up in class? Try this instead.",
+  "category": "parenting",
+  "contentType": "parenting",
+  "keywordLine": "Parenting tip: the one question that helps a quiet child open up.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Way one. Why are you so quiet in class?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Because... I feel bad.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Way two. What is one thing you want to say in class tomorrow?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I want to share my idea about recycling.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "See? A kind question opens the door.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Ask a KIND question, not a why.",
+  "parentLine": "Quiet children often have a lot to say. They need an open door.",
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit15",
+  "title": "Day one",
+  "series": "AARAV'S JOURNEY",
+  "theme": "class",
+  "board": "Name",
+  "hook": "Aarav's first class. Can he say his name?",
+  "category": "public_speaking",
+  "contentType": "educational",
+  "keywordLine": "Kids public speaking class: how a shy child starts with one small step.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Welcome, Aarav! Tell us your name and your favourite food.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I am... um... Aarav.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Great start! Now add the food.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I am Aarav, and I love pizza!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Everyone is smiling. That was brave!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Small steps BUILD big confidence.",
+  "parentLine": "Every confident speaker once started with just their name.",
+  "hashtags": [
+   "#KidsPublicSpeaking",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit16",
+  "title": "Hands that talk",
+  "series": "AARAV'S JOURNEY",
+  "theme": "class",
+  "board": "Hands",
+  "hook": "Aarav's hands are stuck in his pockets.",
+  "category": "public_speaking",
+  "contentType": "educational",
+  "keywordLine": "Public speaking for kids: using hand gestures to explain better.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Aarav, where did your hands go?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I don't know what to do with them.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Use them to show size. How big was the fish you caught?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "It was THIS big!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Now we can all see the fish!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Let your hands help you TALK.",
+  "parentLine": "Body language is part of speaking, and it can be taught.",
+  "hashtags": [
+   "#BodyLanguage",
+   "#KidsPublicSpeaking",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit17",
+  "title": "The first question",
+  "series": "AARAV'S JOURNEY",
+  "theme": "class",
+  "board": "Ask",
+  "hook": "Aarav asked his first question in class.",
+  "category": "leadership",
+  "contentType": "educational",
+  "keywordLine": "Confidence for kids: why asking questions makes a stronger speaker.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "Coach, can you explain that again?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Aarav! That was brave!",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I thought everyone would laugh.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Nobody laughed. Three friends wanted to ask it too.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Really? Then I'll ask more.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Asking is a SUPERPOWER.",
+  "parentLine": "Children who ask questions learn to lead conversations.",
+  "hashtags": [
+   "#LeadershipForKids",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit18",
+  "title": "Polite disagreement",
+  "series": "AARAV'S JOURNEY",
+  "theme": "class",
+  "board": "Respect",
+  "hook": "Aarav learns to disagree without a fight.",
+  "category": "leadership",
+  "contentType": "educational",
+  "keywordLine": "Communication skills for kids: how to disagree politely.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "You are wrong, plastic is bad!",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Let's try that again. Start with: I see it differently, because...",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I see it differently, because plastic can be recycled.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Now your friend can listen to you.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "That sounded so much nicer!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Disagree with RESPECT.",
+  "parentLine": "Polite words help children lead teams and friendships.",
+  "hashtags": [
+   "#LeadershipForKids",
+   "#CommunicationSkills",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit19",
+  "title": "The kite story",
+  "series": "AARAV'S JOURNEY",
+  "theme": "class",
+  "board": "Story",
+  "hook": "Aarav tells his first story. Watch the ending.",
+  "category": "english_communication",
+  "contentType": "educational",
+  "keywordLine": "Storytelling for kids: hook, problem, solution.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Every story has a hook, a problem and a solution.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Yesterday my kite got stuck on a tree!",
+    "mood": "worried"
+   },
+   {
+    "who": "aarav",
+    "text": "I asked my sister for help.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Together we got it down, and we flew it again!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Hook, problem, solution. Perfect!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Hook. Problem. SOLUTION.",
+  "parentLine": "Storytelling makes children clear, funny and memorable.",
+  "hashtags": [
+   "#StorytellingForKids",
+   "#SpokenEnglishForKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit20",
+  "title": "Leader of the day",
+  "series": "AARAV'S JOURNEY",
+  "theme": "class",
+  "board": "Welcome",
+  "hook": "Aarav hosts the chief guest today.",
+  "category": "leadership",
+  "contentType": "educational",
+  "keywordLine": "Leadership for kids: how to welcome a guest and host an event.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Aarav, you are hosting today. Welcome our guest.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Good morning, respected guest. Welcome to our class.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Smile, and add a thank you.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Thank you for taking the time to be with us.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "A leader makes others feel welcome.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Leaders make people feel WELCOME.",
+  "parentLine": "Hosting skills build leaders from a young age.",
+  "hashtags": [
+   "#LeadershipForKids",
+   "#AnchoringForKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit21",
+  "title": "The big day",
+  "series": "AARAV'S JOURNEY",
+  "theme": "class",
+  "board": "Courage",
+  "hook": "The day Aarav spoke on stage.",
+  "category": "public_speaking",
+  "contentType": "educational",
+  "keywordLine": "Kids public speaking: courage means feeling scared and doing it anyway.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "Coach, my hands are cold.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Breathe, smile, and say your first line.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Good morning, everyone. Today I will tell you about my kite.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Coach, I did it! And I wasn't even scared!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "You were scared, and you did it anyway. That is courage.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "COURAGE is being scared and DOING it.",
+  "parentLine": "Courage grows with every small stage.",
+  "hashtags": [
+   "#KidsPublicSpeaking",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit22",
+  "title": "The first interview",
+  "series": "WHY IT MATTERS",
+  "theme": "stage",
+  "board": "Interview",
+  "hook": "Ten years from now, your child's first interview.",
+  "category": "parenting",
+  "contentType": "parenting",
+  "keywordLine": "Why communication skills for children matter for their future.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Imagine Aarav at twenty. Tell me about yourself.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Um... I am... a student.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Now imagine he practised speaking from childhood.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I am Aarav. I enjoy solving problems, and I lead our debate club.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Speaking is a skill. Skills can be learnt.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Speaking is a SKILL. Skills are LEARNT.",
+  "parentLine": "The earlier children practise, the more natural it feels.",
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit23",
+  "title": "Knowing is not enough",
+  "series": "WHY IT MATTERS",
+  "theme": "stage",
+  "board": "Explain",
+  "hook": "Your child knows the answer. But can they explain it?",
+  "category": "parenting",
+  "contentType": "parenting",
+  "keywordLine": "Why explaining is as important as knowing for children.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "I know the answer, I just cannot explain it.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Knowing and explaining are two different skills.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "How do I explain it?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Say the answer first. Then give one reason.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "The answer is ten, because five plus five is ten.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Clear and confident!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "KNOWING plus EXPLAINING.",
+  "parentLine": "Marks show what a child knows. Speaking shows what they can share.",
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit24",
+  "title": "The lost idea",
+  "series": "WHY IT MATTERS",
+  "theme": "stage",
+  "board": "Ideas",
+  "hook": "A brilliant idea that nobody heard.",
+  "category": "leadership",
+  "contentType": "parenting",
+  "keywordLine": "Why every child needs a confident voice to share ideas.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "I had the best idea in my group.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "That's wonderful! What happened?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "I didn't say it. Later, someone else said it.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Your voice protects your ideas.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Next time I will speak first.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Your voice carries your IDEAS.",
+  "parentLine": "A child with ideas deserves the confidence to share them.",
+  "hashtags": [
+   "#LeadershipForKids",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit25",
+  "title": "Listen first",
+  "series": "WHY IT MATTERS",
+  "theme": "stage",
+  "board": "Listen",
+  "hook": "The best speakers are also the best listeners.",
+  "category": "english_communication",
+  "contentType": "educational",
+  "keywordLine": "Communication skills for kids: listening is part of speaking.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Aarav, what did your friend just say?",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Umm... I was thinking about my turn.",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Try this. Listen, nod, then reply.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "You said you enjoy cricket. I enjoy it too!",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Now that is a real conversation.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Great speakers LISTEN first.",
+  "parentLine": "Good communicators listen, then speak.",
+  "hashtags": [
+   "#CommunicationSkills",
+   "#SpokenEnglishForKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit26",
+  "title": "One minute a day",
+  "series": "WHY IT MATTERS",
+  "theme": "stage",
+  "board": "Daily",
+  "hook": "One minute a day. That is all it takes to start.",
+  "category": "parenting",
+  "contentType": "parenting",
+  "keywordLine": "A simple daily speaking habit for kids.",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Here is a challenge. One minute a day.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Only one minute?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Tell your parents about your day in three sentences.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Today I painted, I played, and I helped my friend.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Little and often builds a habit.",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "A little practice, EVERY day.",
+  "parentLine": "Small daily habits grow big skills.",
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit27",
+  "title": "The kind audience",
+  "series": "WHY IT MATTERS",
+  "theme": "stage",
+  "board": "Audience",
+  "hook": "Your child asks: will you listen to my speech?",
+  "category": "parenting",
+  "contentType": "parenting",
+  "keywordLine": "Parenting tip: how to be a supportive audience for your child's speech.",
+  "lines": [
+   {
+    "who": "aarav",
+    "text": "Mom and Dad, will you listen to my speech?",
+    "mood": "worried"
+   },
+   {
+    "who": "riya",
+    "text": "Yes! Put the phone down and look at him.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Today I will talk about my favourite season.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Afterwards, say one thing you loved.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "They loved my rain story!",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Be a KIND first audience.",
+  "parentLine": "Children grow brave when someone listens with love.",
+  "hashtags": [
+   "#ParentingTips",
+   "#ConfidentKids",
+   "#KidsPublicSpeaking",
+   "#NextMoveIndia"
+  ]
+ },
+ {
+  "id": "skit28",
+  "title": "Every child's next move",
+  "series": "WHY IT MATTERS",
+  "theme": "stage",
+  "board": "Next Move",
+  "hook": "What is your child's next move?",
+  "category": "programs_admissions",
+  "contentType": "promotional",
+  "keywordLine": "Kids communication and personality development: what is your child's next move?",
+  "lines": [
+   {
+    "who": "riya",
+    "text": "Aarav, a few months ago you were silent.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "Now I can say hello, tell a story and ask questions.",
+    "mood": "happy"
+   },
+   {
+    "who": "riya",
+    "text": "Every child deserves that next move.",
+    "mood": "happy"
+   },
+   {
+    "who": "aarav",
+    "text": "What is your child's next move?",
+    "mood": "happy"
+   }
+  ],
+  "takeaway": "Every child deserves a NEXT MOVE.",
+  "parentLine": "A free demo class is the first step. No pressure.",
+  "hashtags": [
+   "#ParentingTips",
+   "#ChildDevelopment",
    "#KidsPublicSpeaking",
    "#NextMoveIndia"
   ]
