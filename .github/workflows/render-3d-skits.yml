@@ -57,8 +57,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: |
-            3.13
             3.11
+            3.13
       - name: Install free tools
         run: |
           pip install --no-cache-dir torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
