@@ -49,7 +49,8 @@ const AARAV = char('aarav', { hr: 112, brow: '#1E1410', lash: false,
   hairBack: '', hairFront: '<path d="M-114 -56 Q-112 -176 0 -166 Q112 -176 114 -56 Q72 -122 10 -114 Q-50 -126 -114 -56Z" fill="url(#hairA)"/><path d="M-60 -140 Q-10 -158 50 -138" stroke="#fff" stroke-opacity=".25" stroke-width="7" fill="none" stroke-linecap="round"/>',
   detail: '<rect x="-30" y="84" width="60" height="30" rx="8" fill="#F5BC42"/><path d="M-92 100 L-72 336" stroke="#E87524" stroke-width="15"/><path d="M92 100 L72 336" stroke="#E87524" stroke-width="15"/><rect x="-24" y="190" width="48" height="40" rx="8" fill="#101D35" opacity=".35"/>' });
 
-const html = `<!doctype html><meta charset="utf-8"><style>
+const OV = !!process.env.OVERLAY;
+const html = `<!doctype html><meta charset="utf-8"><style>${OV ? '#scene{display:none!important}html,body{background:transparent!important}' : ''}
 *{margin:0;box-sizing:border-box}html,body{width:${W}px;height:${H}px;overflow:hidden;font-family:Inter,'Arial Black',Arial,sans-serif;background:#0B1426}
 #scene{position:absolute;inset:0}
 #hook{position:absolute;left:50px;right:50px;top:240px;text-align:center;color:#FFF8EC;font-weight:900;font-size:80px;line-height:1.1;background:rgba(16,29,53,.82);border-radius:40px;padding:34px 30px 40px;box-shadow:0 14px 40px rgba(0,0,0,.5);z-index:3}
@@ -165,11 +166,17 @@ window.draw=function(t){
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   await page.setContent(html); await page.waitForTimeout(300);
   const n = Math.ceil(TL.total * FPS);
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', process.env.FFLOG || 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', path.join(dir, 'track.wav'),
+  const fx3 = process.env.FPS3D || '15';
+  const ffArgs = OV
+    ? ['-y', '-loglevel', process.env.FFLOG || 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-', '-framerate', fx3, '-i', path.join(dir, 'f3d', 'f_%04d.png'), '-i', path.join(dir, 'track.wav'),
+        '-filter_complex', `[1:v]scale=1080:1920:flags=lanczos,fps=${FPS},tpad=stop_mode=clone:stop_duration=30,eq=saturation=1.08:contrast=1.04,trim=duration=${TL.total},setpts=PTS-STARTPTS[bg];[bg][0:v]overlay=format=auto,format=yuv420p[v]`,
+        '-map', '[v]', '-map', '2:a', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100', '-t', String(TL.total), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-r', String(FPS), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', OUT]
+    : null;
+  const ff = spawn('ffmpeg', ffArgs || ['-y', '-loglevel', process.env.FFLOG || 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', path.join(dir, 'track.wav'),
     '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100', '-map', '0:v', '-map', '1:a', '-t', String(TL.total), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let i = 0; i < n; i++) {
     await page.evaluate(t => window.draw(t), i / FPS);
-    const buf = await page.screenshot({ type: 'jpeg', quality: 90 });
+    const buf = OV ? await page.screenshot({ type: 'png', omitBackground: true }) : await page.screenshot({ type: 'jpeg', quality: 90 });
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
   }
   ff.stdin.end(); await new Promise(r => ff.on('close', r)); await browser.close();

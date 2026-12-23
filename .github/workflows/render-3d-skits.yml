@@ -1,0 +1,90 @@
+name: Make 3D cartoon skit reels
+
+# Makes 3D cartoon reels (Coach Riya and Aarav) with free tools: Blender, Kokoro voices, Playwright, ffmpeg.
+# Each skit renders in its own job (about 1.5 hours each). The result is added to the dashboard as "pending approval".
+# Run it: skits = list like "skit09@2026-12-24T08:10:00+05:30 skit02@2026-12-24T12:10:00+05:30"
+# selftest = 1 only makes the video and saves it on the branch to watch. It posts nothing.
+
+on:
+  push:
+    branches: [anim3d]
+    paths: ['social/anim3d/RUN_TEST']
+  workflow_dispatch:
+    inputs:
+      skits:
+        description: "List of id@time, separated by spaces"
+        required: true
+      selftest:
+        description: "1 = only make the video, do not add it to the dashboard"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.p.outputs.list }}
+    steps:
+      - id: p
+        env:
+          S: ${{ github.event.inputs.skits || 'skit09' }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, json
+          print("list=" + json.dumps(os.environ['S'].split()))
+          PY
+  make:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        item: ${{ fromJSON(needs.prep.outputs.list) }}
+    env:
+      ITEM: ${{ matrix.item }}
+      SELFTEST: ${{ github.event.inputs.selftest || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y fonts-inter ffmpeg espeak-ng libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install free tools
+        run: |
+          pip install --no-cache-dir torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir kokoro==0.9.4 soundfile numpy bpy==5.3.1
+      - name: Install renderer
+        working-directory: social
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Make the reel
+        working-directory: social/anim
+        env:
+          SUPABASE_URL: https://qsibsuhejremcbzpmhwt.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NODE_PATH: ${{ github.workspace }}/social/node_modules
+          OUT_DIR: ${{ github.workspace }}/out-skits
+          RW: "720"
+          RH: "1280"
+          SAMPLES: "14"
+          FPSR: "15"
+          FPS3D: "15"
+        run: |
+          s="${ITEM%%@*}"; w=""; [ "$ITEM" != "$s" ] && w="${ITEM#*@}"
+          if [ "$SELFTEST" = "1" ]; then node run.cjs --skit "$s" --3d
+          else node run.cjs --skit "$s" --3d --when "$w" --upload; fi
+      - name: Save the test video to the branch (test runs only)
+        if: ${{ env.SELFTEST == '1' }}
+        run: |
+          s="${ITEM%%@*}"
+          mkdir -p social/anim3d/selftest && cp out-skits/$s/reel.mp4 social/anim3d/selftest/$s.mp4
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add social/anim3d/selftest; git commit -m "3D test video $s"
+          for i in 1 2 3 4 5; do git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done

@@ -11,6 +11,10 @@ const sb = async (p, o = {}) => { const r = await fetch(SB + p, { ...o, headers:
 (async () => {
   fs.writeFileSync(path.join(dir, 'skit.json'), JSON.stringify(skit));
   run('python3', [path.join(__dirname, 'synth.py'), path.join(dir, 'skit.json'), dir]);
+  if (process.argv.includes('--3d')) {
+    run('python3', [path.join(__dirname, '..', 'anim3d', 'skit3d.py'), path.join(__dirname, 'skits.json'), id, dir]);
+    process.env.OVERLAY = '1'; process.env.FPS3D = process.env.FPSR || '15';
+  }
   run('node', [path.join(__dirname, 'render_skit.cjs'), '--skit', id, '--dir', dir]);
   if (!upload) return;
   if (!when) throw new Error('--when is required');
@@ -19,9 +23,11 @@ const sb = async (p, o = {}) => { const r = await fetch(SB + p, { ...o, headers:
   const row = { campaign_id: '4446d32d-7407-4947-93ad-7dd9186071a7', category: skit.category, content_type: skit.contentType, format: 'ig_reel', topic: skit.title, hook: skit.hook,
     script: `Animated skit. ${lines}`, caption_instagram: `${skit.keywordLine}\n\n${skit.hook}\n\nSave this for your child's next practice, and send it to another parent.\n\nFollow @_nextmoveindia_ for one speaking tip a day.`,
     caption_facebook: `${skit.keywordLine}\n\n${skit.hook}\n\nBook a free demo class: https://nextmoveindia.org/?utm_source=facebook&utm_medium=social&utm_campaign=launch_30d&utm_content=${utm}`,
-    cta: 'Book a free demo class at nextmoveindia.org', hashtags: skit.hashtags, visual_direction: 'Original cartoon characters (Coach Riya and Aarav) with voices. Animated, not real people.', target_audience: 'Parents of children aged 3-17',
+    cta: 'Book a free demo class at nextmoveindia.org', hashtags: skit.hashtags, visual_direction: (process.argv.includes('--3d') ? 'Original 3D cartoon characters (Coach Riya and Aarav) with voices. Animated, not real people.' : 'Original cartoon characters (Coach Riya and Aarav) with voices. Animated, not real people.'), target_audience: 'Parents of children aged 3-17',
     objective: 'Reach, shares and demo enquiries', language: 'english', platforms: ['instagram', 'facebook'], status: 'pending_approval', scheduled_at: when, utm_content: utm, source: 'template' };
-  const ex = await (await sb(`/rest/v1/social_content?utm_content=eq.${utm}&select=id`)).json(); let cid = ex[0] && ex[0].id;
+  const ex = await (await sb(`/rest/v1/social_content?utm_content=eq.${utm}&select=id,status`)).json(); let cid = ex[0] && ex[0].id;
+  if (ex[0] && ex[0].status === 'published') { console.log('already published, skipped', id); return; }
+  if (ex[0]) { delete row.status; delete row.scheduled_at; }
   if (cid) await sb(`/rest/v1/social_content?id=eq.${cid}`, { method: 'PATCH', body: JSON.stringify(row), headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' } });
   else cid = (await (await sb('/rest/v1/social_content', { method: 'POST', body: JSON.stringify(row), headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' } })).json())[0].id;
   const key = `${cid}/reel.mp4`;
