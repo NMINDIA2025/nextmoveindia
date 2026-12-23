@@ -61,8 +61,8 @@ jobs:
             3.13
       - name: Install free tools
         run: |
-          pip install --no-cache-dir torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          pip install --no-cache-dir kokoro==0.9.4 soundfile numpy
+          python3.11 -m pip install --no-cache-dir torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python3.11 -m pip install --no-cache-dir kokoro==0.9.4 soundfile numpy
           python3.13 -m pip install --no-cache-dir bpy==5.3.1
       - name: Install renderer
         working-directory: social
@@ -79,6 +79,7 @@ jobs:
           SAMPLES: "14"
           FPSR: "15"
           PY3D: python3.13
+          PYSYN: python3.11
           FPS3D: "15"
         run: |
           s="${ITEM%%@*}"; w=""; [ "$ITEM" != "$s" ] && w="${ITEM#*@}"
