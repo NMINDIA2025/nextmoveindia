@@ -12,7 +12,7 @@ const sb = async (p, o = {}) => { const r = await fetch(SB + p, { ...o, headers:
   fs.writeFileSync(path.join(dir, 'skit.json'), JSON.stringify(skit));
   run('python3', [path.join(__dirname, 'synth.py'), path.join(dir, 'skit.json'), dir]);
   if (process.argv.includes('--3d')) {
-    run('python3', [path.join(__dirname, '..', 'anim3d', 'skit3d.py'), path.join(__dirname, 'skits.json'), id, dir]);
+    run(process.env.PY3D || 'python3', [path.join(__dirname, '..', 'anim3d', 'skit3d.py'), path.join(__dirname, 'skits.json'), id, dir]);
     process.env.OVERLAY = '1'; process.env.FPS3D = process.env.FPSR || '15';
   }
   run('node', [path.join(__dirname, 'render_skit.cjs'), '--skit', id, '--dir', dir]);
