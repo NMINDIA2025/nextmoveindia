@@ -1,0 +1,47 @@
+name: Scan class recordings (private)
+
+# Downloads the class recordings listed in social/clips/SCAN.txt (lines: "label driveFileId"),
+# makes a transcript and small preview sheets, and saves them ENCRYPTED on the branch, so children's
+# faces and words are never public. Only the project owner's private key can open the bundle.
+# Nothing is posted. Recordings are not stored; they are deleted when the job ends.
+
+on:
+  push:
+    branches: [class-clips]
+    paths: ['social/clips/SCAN.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install --no-cache-dir gdown faster-whisper
+      - name: Scan
+        run: |
+          mkdir -p work review
+          while read -r label id; do
+            [ -z "$id" ] && continue
+            echo "== $label"
+            if gdown --id "$id" -O "work/$label.mp4" --quiet; then
+              python3 social/clips/scan.py "work/$label.mp4" "work/$label" || echo "scan failed $label"
+              rm -f "work/$label.mp4"
+            else
+              echo "download failed for $label (is the file shared with 'Anyone with the link'?)" | tee "work/$label.FAILED"
+            fi
+          done < social/clips/SCAN.txt
+          tar czf work.tgz work
+          openssl smime -encrypt -aes256 -binary -in work.tgz -out review/bundle_${GITHUB_RUN_NUMBER}.enc -outform DER social/clips/review_pub.pem
+          ls -la review
+      - name: Save the encrypted bundle on the branch
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add review; git commit -m "Encrypted class scan ${GITHUB_RUN_NUMBER}"
+          for i in 1 2 3 4 5; do git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done
