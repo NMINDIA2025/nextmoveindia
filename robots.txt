@@ -1,4 +1,24 @@
+# Public pages are crawlable by default. Keep the sitemap discoverable.
 User-agent: *
+Allow: /
+
+# Explicit access for AI answer/search crawlers.
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
 Allow: /
 
 Sitemap: https://nextmoveindia.org/sitemap.xml
