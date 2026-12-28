@@ -565,12 +565,12 @@ function openRecord(ent,id){
 <script>
 /* ================= Navigation ================= */
 const NAV={
- admin:[['Today'],['dashboard','⌂','Today'],['leads','🎯','Leads'],['followups','📞','Follow-ups'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['Teaching'],['students','🎓','Students'],['teachers','👩‍🏫','Teachers'],['classes','📅','Classes'],['schedules','🗓','Timetables'],['attendance','✅','Attendance'],['assignments','🎬','Challenges'],['materials','📚','Library'],['Money & tasks'],['payments','₹','Payments'],['tasks','☑','Tasks'],['Settings',1],['team','🔑','Logins & Access'],['sync','⇄','Google Sheet']],
+ admin:[['Today'],['dashboard','⌂','Today'],['leads','🎯','Leads'],['followups','📞','Follow-ups'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['Teaching'],['students','🎓','Students'],['teachers','👩‍🏫','Teachers'],['teacherpay','💰','Teacher Pay'],['classes','📅','Classes'],['schedules','🗓','Timetables'],['attendance','✅','Attendance'],['assignments','🎬','Challenges'],['materials','📚','Library'],['Money & tasks'],['payments','₹','Payments'],['tasks','☑','Tasks'],['Settings',1],['team','🔑','Logins & Access'],['sync','⇄','Google Sheet']],
  counselor:[['Today'],['dashboard','⌂','Today'],['leads','🎯','My Leads'],['followups','📞','Follow-ups'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['classes','📅','Classes'],['tasks','☑','Tasks'],['materials','📚','Library']],
- teacher:[['Today'],['dashboard','⌂','Today'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['leads','🎯','My Leads'],['followups','📞','Follow-ups'],['classes','📅','My Classes'],['schedules','🗓','My Courses'],['attendance','✅','Attendance'],['assignments','🎬','Challenges'],['students','🎓','Students'],['materials','📚','Library'],['tasks','☑','Tasks']],
+ teacher:[['Today'],['dashboard','⌂','Today'],['mypay','💼','My Day & Pay'],['demodesk','🎥','Demo Desk'],['reminders','🔔','Reminders'],['leads','🎯','My Leads'],['followups','📞','Follow-ups'],['classes','📅','My Classes'],['schedules','🗓','My Courses'],['attendance','✅','Attendance'],['assignments','🎬','Challenges'],['students','🎓','Students'],['materials','📚','Library'],['tasks','☑','Tasks']],
  parent:[['Learning'],['dashboard','⌂','Home'],['classes','📅','Classes & Recordings'],['assignments','🎬','Challenges'],['materials','🗺','Learning Path'],['payments','₹','Payments']],
  student:[['Learning'],['dashboard','⌂','Home'],['classes','📅','Classes & Recordings'],['assignments','🎬','Challenges'],['materials','🗺','Learning Path']]};
-const SUBS={followups:'Every call that is due — in time order, so nobody is called late',reminders:'Parents get an email before every demo and class — and WhatsApp in one tap',demodesk:'Pick a demo, call the parent, confirm the time, run it, record the result',schedules:'Lock days and times for a whole course — classes, Calendar and Meet are created for you',dashboard:'Everything that needs you today',leads:'From enquiry to enrolment',students:'Every learner, their progress and payments',classes:'Timetable, demos and workshops',assignments:'Day-wise video challenges, stars and feedback',attendance:'Mark who attended — progress updates automatically',materials:'Demo kit and day-by-day course material',tasks:'Keep the team on track',payments:'Fees and dues',teachers:'Your teaching team',team:'Who can sign in, and what they can do',sync:'How the Google Sheet and the LMS stay in step'};
+const SUBS={mypay:'Check in, plan your leave, set your available times and see what you have earned',teacherpay:'Teacher attendance, availability and pay — payment is released once the balance reaches the payout level',followups:'Every call that is due — in time order, so nobody is called late',reminders:'Parents get an email before every demo and class — and WhatsApp in one tap',demodesk:'Pick a demo, call the parent, confirm the time, run it, record the result',schedules:'Lock days and times for a whole course — classes, Calendar and Meet are created for you',dashboard:'Everything that needs you today',leads:'From enquiry to enrolment',students:'Every learner, their progress and payments',classes:'Timetable, demos and workshops',assignments:'Day-wise video challenges, stars and feedback',attendance:'Mark who attended — progress updates automatically',materials:'Demo kit and day-by-day course material',tasks:'Keep the team on track',payments:'Fees and dues',teachers:'Your teaching team',team:'Who can sign in, and what they can do',sync:'How the Google Sheet and the LMS stay in step'};
 function myNav(){return NAV[S.role]||NAV.student}
 function navHeaderActive(items,idx){return false}
 function renderNav(){
@@ -601,7 +601,7 @@ function updateBadges(){
   set('tasks',D('tasks').filter(x=>x.status!=='done'&&x.due_date&&x.due_date<=t).length);
   if(S.role!=='counselor')set('demodesk',D('classes').filter(c=>c.kind==='demo'&&demoOverdue(c)).length);
 }
-function go(v){S.view=v;renderNav();render();window.scrollTo(0,0);try{location.hash=v}catch(e){}}
+function go(v){if(v==='mypay'||v==='teacherpay')S.pay=null;S.view=v;renderNav();render();window.scrollTo(0,0);try{location.hash=v}catch(e){}}
 function render(){
   if(!S.user||!S.loaded){return}
   const nav=myNav().find(x=>x[0]===S.view);
@@ -1285,6 +1285,197 @@ VIEWS.teachers=()=>{
   return '<div class="card" style="margin-bottom:14px"><b>Invite a tutor</b><p class="sm muted" style="margin:6px 0 10px">Add the tutor below with their email, then send them this link. They tap <b>Create tutor account</b> using that same email and are set up as a teacher automatically.</p><div class="row"><input readonly id="inviteLink" value="'+esc(link)+'" onclick="this.select()"><button class="btn pri" onclick="copyInvite()">📋 Copy tutor link</button></div></div>'+listView('teachers');
 };
 function copyInvite(){const el=$('inviteLink');el.select();try{navigator.clipboard.writeText(el.value).then(()=>toast('Tutor link copied ✓'),()=>{document.execCommand('copy');toast('Tutor link copied ✓')})}catch(e){document.execCommand('copy');toast('Tutor link copied ✓')}}
+/* ===== Teacher attendance, availability and pay (phase 23) ===== */
+const ATT_LABEL={present:'Present',half_day:'Half day',leave:'On leave',absent:'Absent'},ATT_CLS={present:'g',half_day:'o',leave:'y',absent:'r'};
+const fmtT=ts=>ts?new Date(ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'';
+const fmtHM=t=>{if(!t)return '';const [h,m]=String(t).split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h>=12?'PM':'AM')};
+const durTxt=(a,b)=>{if(!a||!b)return '';const m=Math.round((new Date(b)-new Date(a))/60000);return m<1?'':(m>=60?Math.floor(m/60)+'h ':'')+(m%60?m%60+'m':'')};
+const istTime=ts=>{if(!ts)return '';const d=new Date(new Date(ts).getTime()+19800000);return d.toISOString().slice(11,16)};
+async function loadPay(){
+  const adm=isAdmin(),from=addDays(todayStr(),-62);S.payErr='';
+  const rows=p=>p.then(r=>{if(r.error){S.payErr=S.payErr||r.error.message;return []}return r.data||[]});
+  const [sum,po,at,av,cp,pf]=await Promise.all([
+    rows(sb.rpc('teacher_pay_summary')),
+    rows(sb.from('teacher_payouts').select('*').order('paid_on',{ascending:false}).limit(500)),
+    rows(sb.from('teacher_attendance').select('*').gte('day',from).order('day',{ascending:false}).limit(3000)),
+    rows(sb.from('teacher_availability').select('*').order('weekday').order('start_time')),
+    rows(sb.from('class_pay').select('*').order('class_date',{ascending:false}).limit(1000)),
+    adm?rows(sb.from('teacher_pay_profile').select('*')):Promise.resolve([])]);
+  const st=await sb.from('teacher_pay_settings').select('*').eq('id',1).maybeSingle().then(r=>r.data||null);
+  S.pay={sum,po,at,av,cp,pf,st};
+  if(['mypay','teacherpay'].includes(S.view))render();
+}
+function payGate(){
+  if(!S.pay){if(!S.payLoading){S.payLoading=1;loadPay().finally(()=>{S.payLoading=0})}return '<div class="card empty">Loading…</div>'}
+  if(S.payErr&&!S.pay.st)return '<div class="card"><b>One-time setup needed</b><p class="sm muted" style="margin:6px 0 0">Attendance and pay are not switched on yet. Run <b>phase23_teacher_pay.sql</b> once in the Supabase SQL Editor, then reload this page.</p></div>';
+  return null;
+}
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+async function payAct(fn,args,okMsg){
+  const {error}=await sb.rpc(fn,args||{});
+  if(error){toast(error.message,5000);return false}
+  if(okMsg)toast(okMsg);await loadPay();return true;
+}
+const teachCheckIn=()=>payAct('teacher_check_in',null,'Checked in ✓');
+const teachCheckOut=()=>payAct('teacher_check_out',null,'Checked out ✓');
+async function teachLeave(){
+  const d=$('lvDay').value;if(!d){toast('Pick the date');return}
+  if(await payAct('teacher_mark_leave',{p_day:d,p_note:$('lvNote').value||null},'Leave marked for '+fmtDate(d)+' ✓')){$('lvNote')&&($('lvNote').value='')}
+}
+const teachCancelLeave=d=>payAct('teacher_cancel_leave',{p_day:d},'Leave cancelled');
+const confirmPay=id=>payAct('confirm_payout',{p_id:id},'Thank you — marked as received ✓');
+async function addSlot(){
+  const tid=isAdmin()?$('avT').value:myTeacherId(),s=$('avS').value,e=$('avE').value;
+  if(!tid||!s||!e||e<=s){toast('Choose a start time that is before the end time');return}
+  const {error}=await sb.from('teacher_availability').insert({teacher_id:tid,weekday:+$('avD').value,start_time:s,end_time:e});
+  if(error){toast(error.message,5000);return}toast('Time slot added ✓');await loadPay();
+}
+async function delSlot(id){const {error}=await sb.from('teacher_availability').delete().eq('id',id);if(error){toast(error.message,5000);return}await loadPay()}
+function slotsFor(tid,wd){return S.pay.av.filter(x=>x.teacher_id===tid&&x.weekday===wd)}
+function availBlock(tid,editable){
+  let h='<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">';
+  for(let w=1;w<=7;w++){const s=slotsFor(tid,w);h+='<div style="border:1px solid var(--line);border-radius:10px;padding:8px"><b class="sm">'+WD[w]+'</b>'+(s.length?s.map(x=>'<div class="sm" style="margin-top:4px">'+fmtHM(x.start_time)+' – '+fmtHM(x.end_time)+(editable?' <a style="cursor:pointer;color:var(--red,#b02c40)" onclick="delSlot(\''+x.id+'\')" title="Remove">✕</a>':'')+'</div>').join(''):'<div class="sm muted" style="margin-top:4px">—</div>')+'</div>'}
+  return h+'</div>';
+}
+function slotForm(){
+  return '<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">'+(isAdmin()?'<select id="avT">'+S.pay.sum.map(t=>'<option value="'+t.teacher_id+'">'+esc(t.teacher_name)+'</option>').join('')+'</select>':'')
+   +'<select id="avD">'+[1,2,3,4,5,6,7].map(w=>'<option value="'+w+'">'+WD[w]+'</option>').join('')+'</select><input type="time" id="avS" value="16:00" style="width:auto"><span class="sm muted">to</span><input type="time" id="avE" value="20:00" style="width:auto"><button class="btn sm pri" onclick="addSlot()">＋ Add time</button></div>';
+}
+function monthStats(tid,ym){
+  const rows=S.pay.at.filter(a=>a.teacher_id===tid&&String(a.day).slice(0,7)===ym);
+  const n=s=>rows.filter(a=>a.status===s).length;
+  const mins=rows.reduce((s,a)=>s+(a.check_in&&a.check_out?Math.max(0,(new Date(a.check_out)-new Date(a.check_in))/60000):0),0);
+  return {present:n('present'),half:n('half_day'),leave:n('leave'),absent:n('absent'),hours:Math.round(mins/6)/10};
+}
+VIEWS.mypay=()=>{
+  const g=payGate();if(g)return g;
+  const P=S.pay,tid=myTeacherId(),me=P.sum[0]||{},thr=Number(me.threshold||(P.st&&P.st.payout_threshold)||1500),today=todayStr(),ym=today.slice(0,7);
+  if(!tid&&!P.sum.length)return '<div class="card"><b>Your login is not linked to a teacher profile yet.</b><p class="sm muted" style="margin:6px 0 0">Ask the admin to check your registered email under Teachers.</p></div>';
+  const a=P.at.find(x=>x.day===today),bal=Number(me.balance||0),earned=Number(me.earned||0),paid=Number(me.paid||0),pct=Math.max(0,Math.min(100,bal/thr*100));
+  const todays=D('classes').filter(c=>c.teacher_id===tid&&c.class_date===today&&c.status!=='cancelled');
+  let tc;
+  if(a&&a.check_in&&!a.check_out)tc='<div class="row" style="gap:12px;flex-wrap:wrap"><div class="grow"><span class="b g">● Checked in</span><div style="font-size:20px;font-weight:800;margin-top:6px">Since '+fmtT(a.check_in)+'</div><div class="sm muted">'+durTxt(a.check_in,new Date())+' so far</div></div><button class="btn pri" onclick="teachCheckOut()">■ Check out</button></div>';
+  else if(a&&a.check_in&&a.check_out)tc='<span class="b g">✓ Day complete</span><div style="font-size:20px;font-weight:800;margin-top:6px">'+fmtT(a.check_in)+' – '+fmtT(a.check_out)+'</div><div class="sm muted">'+durTxt(a.check_in,a.check_out)+' today</div>';
+  else tc='<div class="row" style="gap:12px;flex-wrap:wrap"><div class="grow">'+(a?'<span class="b '+ATT_CLS[a.status]+'">'+ATT_LABEL[a.status]+'</span>':'<span class="b">Not checked in</span>')+'<div class="sm muted" style="margin-top:6px">Check in when you are ready to take classes.</div></div><button class="btn pri" onclick="teachCheckIn()">▶ Check in</button></div>';
+  const ms=monthStats(tid,ym),leaves=P.at.filter(x=>x.status==='leave'&&x.day>=today).sort((x,y)=>x.day<y.day?-1:1);
+  const myCp=P.cp.slice(0,12),mine=P.po;
+  const state=!Number(me.rate)?'<div class="sm" style="margin-top:8px;color:#a35a00">Your per-class rate has not been set yet. Please ask the admin.</div>'
+    :(me.payable?'<div class="sm" style="margin-top:8px;color:#0b7a4f"><b>✅ '+inr(bal)+' is ready for payment.</b> The admin will pay you soon.</div>'
+    :'<div class="sm muted" style="margin-top:8px">'+inr(Math.max(0,thr-bal))+' more to reach the '+inr(thr)+' payout level. Payment is made once your balance reaches it.</div>');
+  return '<div class="grid cols2" style="margin-bottom:14px"><div class="card"><div class="hd"><h3>🕒 Today · '+fmtDate(today)+'</h3></div>'+tc
+   +(todays.length?'<div class="sm" style="margin-top:12px"><b>'+todays.length+' class'+(todays.length>1?'es':'')+' today:</b> '+todays.map(c=>esc((c.class_time||'')+' '+(c.title||''))).join(' · ')+'</div>':'<div class="sm muted" style="margin-top:12px">No classes scheduled for you today.</div>')+'</div>'
+   +'<div class="card"><div class="hd"><h3>💰 My earnings</h3><span class="sm muted">'+inr(me.rate)+' per class</span></div><div class="grid kpis" style="grid-template-columns:repeat(3,1fr);gap:8px"><div><div class="sm muted">Earned</div><b style="font-size:18px">'+inr(earned)+'</b></div><div><div class="sm muted">Received</div><b style="font-size:18px">'+inr(paid)+'</b></div><div><div class="sm muted">Balance</div><b style="font-size:18px;color:var(--plum)">'+inr(bal)+'</b></div></div>'
+   +'<div class="prog" style="margin-top:12px;height:10px"><i style="width:'+pct+'%"></i></div>'+state+'<div class="sm muted" style="margin-top:4px">Counted from '+fmtDate(me.pay_start||(P.st&&P.st.pay_start))+' · '+(me.classes||0)+' completed class'+(me.classes==1?'':'es')+'</div></div></div>'
+   +'<div class="card" style="margin-bottom:14px"><div class="hd"><h3>🧾 Payments to me</h3></div>'+(mine.length?mine.map(p=>'<div class="li"><div class="grow"><b>'+inr(p.amount)+'</b> <span class="sm muted">· '+fmtDate(p.paid_on)+' · '+esc(String(p.mode).toUpperCase())+(p.reference?' · '+esc(p.reference):'')+'</span>'+(p.note?'<div class="sm muted">'+esc(p.note)+'</div>':'')+'</div>'+(p.teacher_confirmed_at?'<span class="b g">✓ Received</span>':'<button class="btn sm pri" onclick="confirmPay(\''+p.id+'\')">✓ Payment received</button>')+'</div>').join(''):'<div class="empty sm">No payments yet.</div>')
+   +(myCp.length?'<div class="sm muted" style="margin:12px 0 4px"><b>Recent classes counted</b></div>'+myCp.map(c=>{const k=byId('classes',c.class_id);return '<div class="li"><div class="grow">'+esc(k?(k.title||k.course_name||'Class'):'Class')+' <span class="sm muted">· '+fmtDate(c.class_date)+'</span></div><b>'+inr(c.amount)+'</b></div>'}).join(''):'')+'</div>'
+   +'<div class="grid cols2" style="margin-bottom:14px"><div class="card"><div class="hd"><h3>📅 My attendance · '+new Date(today+'T00:00:00').toLocaleDateString('en-IN',{month:'long'})+'</h3></div><div class="row" style="gap:6px;flex-wrap:wrap"><span class="b g">'+ms.present+' present</span><span class="b o">'+ms.half+' half day</span><span class="b y">'+ms.leave+' leave</span><span class="b r">'+ms.absent+' absent</span><span class="b bl">'+ms.hours+' h worked</span></div>'
+   +P.at.filter(x=>x.day<=today).slice(0,10).map(x=>'<div class="li"><div class="t">'+fmtDate(x.day)+'</div><div class="grow"><span class="b '+ATT_CLS[x.status]+'">'+ATT_LABEL[x.status]+'</span> <span class="sm muted">'+(x.check_in?fmtT(x.check_in)+(x.check_out?' – '+fmtT(x.check_out)+' · '+durTxt(x.check_in,x.check_out):' · working'):'')+(x.note?' · '+esc(x.note):'')+'</span></div></div>').join('')+'</div>'
+   +'<div class="card"><div class="hd"><h3>🌴 Planned leave</h3></div>'+(leaves.length?leaves.map(l=>'<div class="li"><div class="grow"><b>'+fmtDate(l.day)+'</b>'+(l.note?' <span class="sm muted">· '+esc(l.note)+'</span>':'')+'</div><button class="btn sm" onclick="teachCancelLeave(\''+l.day+'\')">Cancel</button></div>').join(''):'<div class="sm muted">No leave planned.</div>')
+   +'<div class="row" style="margin-top:12px;gap:6px;flex-wrap:wrap"><input type="date" id="lvDay" min="'+today+'" max="'+addDays(today,60)+'" style="width:auto"><input id="lvNote" placeholder="Reason (optional)" style="flex:1;min-width:140px"><button class="btn sm pri" onclick="teachLeave()">Mark leave</button></div><div class="sm muted" style="margin-top:6px">Tell the admin early so classes can be moved.</div></div></div>'
+   +'<div class="card"><div class="hd"><h3>🗓 My weekly availability</h3></div><div class="sm muted" style="margin-bottom:8px">Add the times you can take classes. The admin and counselors use this to book demos and batches.</div>'+availBlock(tid,true)+slotForm()+'</div>';
+};
+/* ---- admin: Teacher Pay ---- */
+VIEWS.teacherpay=()=>{
+  const g=payGate();if(g)return g;
+  const P=S.pay,tab=S.ui.tpTab||'pay',thr=Number((P.st&&P.st.payout_threshold)||1500);
+  const ready=P.sum.filter(t=>t.payable),owed=P.sum.reduce((s,t)=>s+Math.max(0,Number(t.balance)),0),ym=todayStr().slice(0,7);
+  const paidM=P.po.filter(p=>String(p.paid_on).slice(0,7)===ym).reduce((s,p)=>s+Number(p.amount),0);
+  const seg='<div class="seg" style="margin-bottom:12px">'+[['pay','Overview'],['att','Attendance'],['pays','Payments'],['set','Settings']].map(x=>'<button class="'+(tab===x[0]?'on':'')+'" onclick="S.ui.tpTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</div>';
+  const k='<div class="grid kpis" style="margin-bottom:14px">'+kpi('Ready to pay',ready.length+' teacher'+(ready.length==1?'':'s'),inr(ready.reduce((s,t)=>s+Number(t.balance),0)))+kpi('Total balance owed',inr(owed),'incl. below '+inr(thr))+kpi('Paid this month',inr(paidM),P.po.filter(p=>String(p.paid_on).slice(0,7)===ym).length+' payments')+'</div>';
+  if(tab==='att')return seg+tpAttendance();
+  if(tab==='pays')return seg+tpPayments();
+  if(tab==='set')return seg+tpSettings();
+  const rows=P.sum.map(t=>{
+    const bal=Number(t.balance),pct=Math.max(0,Math.min(100,bal/thr*100)),chip=t.payable?'<span class="b g">Ready to pay</span>':(bal>0?'<span class="b o">'+inr(thr-bal)+' to go</span>':'<span class="b">Nothing due</span>');
+    return '<div class="card" style="margin-bottom:10px"><div class="row" style="gap:10px;flex-wrap:wrap"><div class="grow"><b>'+esc(t.teacher_name)+'</b> '+chip+'<div class="sm muted">'+inr(t.rate)+' per class · '+t.classes+' class'+(t.classes==1?'':'es')+' · earned '+inr(t.earned)+' · paid '+inr(t.paid)+(t.last_paid_on?' (last '+fmtDate(t.last_paid_on)+')':'')+'</div></div><div style="text-align:right"><div class="sm muted">Balance</div><b style="font-size:18px">'+inr(bal)+'</b></div>'
+     +'<div class="row" style="gap:6px"><button class="btn sm pri" onclick="payForm(\''+t.teacher_id+'\')">Record payment</button><button class="btn sm" onclick="rateForm(\''+t.teacher_id+'\')">Rate &amp; details</button></div></div><div class="prog" style="margin-top:10px"><i style="width:'+pct+'%"></i></div></div>'}).join('');
+  return seg+k+(Number(P.st&&P.st.default_rate)===0&&!P.pf.length?'<div class="card" style="margin-bottom:12px;background:#fff6e5"><b>Set the pay rate first.</b><div class="sm muted">Open <b>Settings</b> to set the default rate per class, or use <b>Rate &amp; details</b> on a teacher. Classes completed from the start date are counted automatically.</div></div>':'')+(rows||'<div class="card empty">No teachers yet.</div>');
+};
+function tpAttendance(){
+  const P=S.pay,day=S.ui.tpDay||todayStr(),wd=((new Date(day+'T00:00:00').getDay()+6)%7)+1,ym=day.slice(0,7);
+  const rows=P.sum.map(t=>{
+    const a=P.at.find(x=>x.teacher_id===t.teacher_id&&x.day===day),ms=monthStats(t.teacher_id,ym),sl=slotsFor(t.teacher_id,wd);
+    return '<div class="card" style="margin-bottom:10px"><div class="row" style="gap:10px;flex-wrap:wrap"><div class="grow"><b>'+esc(t.teacher_name)+'</b> '+(a?'<span class="b '+ATT_CLS[a.status]+'">'+ATT_LABEL[a.status]+'</span>'+(a.source==='admin'?' <span class="sm muted">(set by admin)</span>':''):'<span class="b">No entry</span>')
+     +'<div class="sm muted">'+(a&&a.check_in?fmtT(a.check_in)+(a.check_out?' – '+fmtT(a.check_out)+' · '+durTxt(a.check_in,a.check_out):' · still working'):'—')+(a&&a.note?' · '+esc(a.note):'')+'</div>'
+     +'<div class="sm" style="margin-top:4px">Available '+WD[wd]+': '+(sl.length?sl.map(x=>fmtHM(x.start_time)+'–'+fmtHM(x.end_time)).join(', '):'<span class="muted">not set</span>')+'</div>'
+     +'<div class="sm muted">This month: '+ms.present+' present · '+ms.half+' half · '+ms.leave+' leave · '+ms.absent+' absent · '+ms.hours+' h</div></div><button class="btn sm" onclick="attForm(\''+t.teacher_id+'\',\''+day+'\')">✏️ Edit</button></div></div>'}).join('');
+  return '<div class="row" style="margin-bottom:12px;gap:8px"><b>Day</b><input type="date" value="'+day+'" onchange="S.ui.tpDay=this.value||todayStr();render()" style="width:auto"><button class="btn sm" onclick="S.ui.tpDay=todayStr();render()">Today</button></div>'+(rows||'<div class="card empty">No teachers yet.</div>')
+   +'<div class="card" style="margin-top:14px"><div class="hd"><h3>🗓 Add availability for a teacher</h3></div>'+slotForm()+'</div>';
+}
+function tpPayments(){
+  const P=S.pay,nm=id=>(P.sum.find(t=>t.teacher_id===id)||{}).teacher_name||teacherName(id)||'Teacher';
+  return '<div class="row" style="margin-bottom:12px"><div class="spacer"></div><button class="btn pri" onclick="payForm()">＋ Record payment</button></div>'+(P.po.length?P.po.map(p=>'<div class="li"><div class="grow"><b>'+inr(p.amount)+'</b> · '+esc(nm(p.teacher_id))+'<div class="sm muted">'+fmtDate(p.paid_on)+' · '+esc(String(p.mode).toUpperCase())+(p.reference?' · '+esc(p.reference):'')+(p.note?' · '+esc(p.note):'')+'</div></div>'+(p.teacher_confirmed_at?'<span class="b g">✓ Teacher confirmed</span>':'<span class="b o">Awaiting confirmation</span>')+' <button class="btn sm" onclick="delPayout(\''+p.id+'\')" title="Delete if recorded by mistake">🗑</button></div>').join(''):'<div class="card empty">No payments recorded yet.</div>');
+}
+function tpSettings(){
+  const st=S.pay.st||{};
+  return '<div class="card"><div class="hd"><h3>⚙️ Pay rules</h3></div><label class="sm"><b>Payout level (₹)</b> — a teacher is paid once their unpaid balance reaches this</label><input type="number" id="stThr" min="0" step="50" value="'+(st.payout_threshold!=null?st.payout_threshold:1500)+'">'
+   +'<label class="sm" style="display:block;margin-top:10px"><b>Default rate per completed class (₹)</b> — used for teachers with no rate of their own</label><input type="number" id="stRate" min="0" step="10" value="'+(st.default_rate||0)+'">'
+   +'<div class="act"><button class="btn pri" onclick="saveTpSettings()">Save</button></div>'
+   +'<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><label class="sm"><b>Start counting classes from</b></label><div class="row" style="gap:8px"><input type="date" id="stStart" value="'+(st.pay_start||todayStr())+'" style="width:auto"><button class="btn" onclick="applyPayStart()">Apply</button></div>'
+   +'<div class="sm muted" style="margin-top:6px">Applying adds every completed class from that date (at the current rates) and removes earlier ones. Payments already recorded are not changed. A class keeps its amount once counted, so changing a rate later only affects new classes.</div></div>';
+}
+async function saveTpSettings(){
+  const {error}=await sb.from('teacher_pay_settings').update({payout_threshold:Number($('stThr').value||0),default_rate:Number($('stRate').value||0),updated_at:new Date().toISOString()}).eq('id',1);
+  if(error){toast(error.message,5000);return}toast('Saved ✓');await loadPay();
+}
+async function applyPayStart(){
+  const d=$('stStart').value;if(!d)return;
+  if(!confirm('Count completed classes from '+fmtDate(d)+'? Classes before this date stop counting towards pay.'))return;
+  const {data,error}=await sb.rpc('teacher_pay_apply_start',{p_date:d});
+  if(error){toast(error.message,5000);return}toast(data+' class'+(data==1?'':'es')+' added ✓');await loadPay();
+}
+function payForm(tid){
+  const P=S.pay,t=P.sum.find(x=>x.teacher_id===tid)||{},thr=Number((P.st&&P.st.payout_threshold)||1500);
+  openDrawer('<div class="dh"><div><div class="sm muted">Record a payment</div><h2>'+esc(t.teacher_name||'Teacher payment')+'</h2></div><button class="btn sm" onclick="closeDrawer()">✕</button></div>'
+   +(tid?'<div class="card" style="background:#fff8f2;margin-bottom:10px"><div class="sm">Balance <b>'+inr(t.balance)+'</b> · payout level '+inr(thr)+(t.payable?' · <b style="color:#0b7a4f">ready to pay</b>':' · <b style="color:#a35a00">below the payout level</b>')+'</div></div>':'<label class="sm"><b>Teacher</b></label><select id="pfT">'+P.sum.map(x=>'<option value="'+x.teacher_id+'">'+esc(x.teacher_name)+' — balance '+inr(x.balance)+'</option>').join('')+'</select>')
+   +'<label class="sm" style="display:block;margin-top:8px"><b>Amount (₹)</b></label><input type="number" id="pfA" min="1" step="1" value="'+(tid&&Number(t.balance)>0?Number(t.balance):'')+'">'
+   +'<label class="sm" style="display:block;margin-top:8px"><b>Date paid</b></label><input type="date" id="pfD" value="'+todayStr()+'">'
+   +'<label class="sm" style="display:block;margin-top:8px"><b>How was it paid?</b></label><select id="pfM"><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="cash">Cash</option><option value="other">Other</option></select>'
+   +'<label class="sm" style="display:block;margin-top:8px"><b>Reference / transaction ID</b> (optional)</label><input id="pfR">'
+   +'<label class="sm" style="display:block;margin-top:8px"><b>Note</b> (optional)</label><input id="pfN">'
+   +(t.payout_details?'':'')+'<div class="act"><button class="btn pri" onclick="savePayout('+(tid?"'"+tid+"'":'null')+')">Save payment</button><button class="btn" onclick="closeDrawer()">Cancel</button></div><div class="sm muted" style="margin-top:6px">The teacher sees it on their screen and taps “Payment received”.</div>');
+}
+async function savePayout(tid){
+  tid=tid||$('pfT').value;const amt=Number($('pfA').value),t=S.pay.sum.find(x=>x.teacher_id===tid)||{};
+  if(!(amt>0)){toast('Enter the amount');return}
+  if(amt>Number(t.balance)&&!confirm('This is more than the balance ('+inr(t.balance)+'). Record it anyway?'))return;
+  if(!t.payable&&!confirm('The balance is below the payout level. Record the payment anyway?'))return;
+  const {error}=await sb.from('teacher_payouts').insert({teacher_id:tid,amount:amt,paid_on:$('pfD').value||todayStr(),mode:$('pfM').value,reference:$('pfR').value||null,note:$('pfN').value||null});
+  if(error){toast(error.message,5000);return}
+  toast('Payment recorded ✓');closeDrawer();await loadPay();
+}
+async function delPayout(id){
+  if(!confirm('Delete this payment record? Use this only if it was entered by mistake.'))return;
+  const {error}=await sb.from('teacher_payouts').delete().eq('id',id);
+  if(error){toast(error.message,5000);return}toast('Deleted');await loadPay();
+}
+function rateForm(tid){
+  const t=S.pay.sum.find(x=>x.teacher_id===tid)||{},pf=S.pay.pf.find(x=>x.teacher_id===tid)||{};
+  openDrawer('<div class="dh"><div><div class="sm muted">Pay rate</div><h2>'+esc(t.teacher_name)+'</h2></div><button class="btn sm" onclick="closeDrawer()">✕</button></div>'
+   +'<label class="sm"><b>Rate per completed class (₹)</b> — leave empty to use the default ('+inr(S.pay.st&&S.pay.st.default_rate)+')</label><input type="number" id="rtV" min="0" step="10" value="'+(pf.rate_per_class!=null?pf.rate_per_class:'')+'">'
+   +'<label class="sm" style="display:block;margin-top:8px"><b>Payment details</b> (UPI ID / bank — only you and this teacher can see it)</label><textarea id="rtD" rows="3">'+esc(pf.payout_details||'')+'</textarea>'
+   +'<div class="act"><button class="btn pri" onclick="saveRate(\''+tid+'\')">Save</button><button class="btn" onclick="closeDrawer()">Cancel</button></div><div class="sm muted" style="margin-top:6px">A new rate applies to classes completed from now on. Classes already counted keep their amount.</div>');
+}
+async function saveRate(tid){
+  const v=$('rtV').value;
+  const {error}=await sb.from('teacher_pay_profile').upsert({teacher_id:tid,rate_per_class:v===''?null:Number(v),payout_details:$('rtD').value||null,updated_at:new Date().toISOString()},{onConflict:'teacher_id'});
+  if(error){toast(error.message,5000);return}toast('Saved ✓');closeDrawer();await loadPay();
+}
+function attForm(tid,day){
+  const a=S.pay.at.find(x=>x.teacher_id===tid&&x.day===day)||{},t=S.pay.sum.find(x=>x.teacher_id===tid)||{};
+  openDrawer('<div class="dh"><div><div class="sm muted">Attendance · '+fmtDate(day)+'</div><h2>'+esc(t.teacher_name)+'</h2></div><button class="btn sm" onclick="closeDrawer()">✕</button></div>'
+   +'<label class="sm"><b>Status</b></label><select id="atS">'+Object.keys(ATT_LABEL).map(k=>'<option value="'+k+'"'+((a.status||'present')===k?' selected':'')+'>'+ATT_LABEL[k]+'</option>').join('')+'</select>'
+   +'<div class="row" style="gap:8px;margin-top:8px"><div class="grow"><label class="sm"><b>Check-in</b></label><input type="time" id="atI" value="'+istTime(a.check_in)+'"></div><div class="grow"><label class="sm"><b>Check-out</b></label><input type="time" id="atO" value="'+istTime(a.check_out)+'"></div></div>'
+   +'<label class="sm" style="display:block;margin-top:8px"><b>Note</b></label><input id="atN" value="'+esc(a.note||'')+'">'
+   +'<div class="act"><button class="btn pri" onclick="saveAtt(\''+tid+'\',\''+day+'\')">Save</button>'+(a.id?'<button class="btn" onclick="delAtt(\''+a.id+'\')">Remove entry</button>':'')+'<button class="btn" onclick="closeDrawer()">Cancel</button></div>');
+}
+async function saveAtt(tid,day){
+  const i=$('atI').value,o=$('atO').value,iso=t=>t?day+'T'+t+':00+05:30':null;
+  if(i&&o&&o<i){toast('Check-out must be after check-in');return}
+  const {error}=await sb.from('teacher_attendance').upsert({teacher_id:tid,day,status:$('atS').value,check_in:iso(i),check_out:iso(o),note:$('atN').value||null,source:'admin'},{onConflict:'teacher_id,day'});
+  if(error){toast(error.message,5000);return}toast('Saved ✓');closeDrawer();await loadPay();
+}
+async function delAtt(id){const {error}=await sb.from('teacher_attendance').delete().eq('id',id);if(error){toast(error.message,5000);return}closeDrawer();await loadPay()}
 VIEWS.payments=()=>{
   const P=D('payments'),sum=f=>P.filter(f).reduce((s,p)=>s+Number(p.amount||0),0);
   const k='<div class="grid kpis" style="margin-bottom:14px">'+kpi('Collected',money(sum(p=>p.status==='paid')),P.filter(p=>p.status==='paid').length+' payments')+kpi('Pending',money(sum(p=>effPay(p)==='pending')),'')+kpi('Overdue',money(sum(p=>effPay(p)==='overdue')),'needs a reminder')+'</div>';
