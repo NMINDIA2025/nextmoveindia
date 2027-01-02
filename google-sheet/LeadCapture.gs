@@ -43,11 +43,19 @@ function doPost(e) {
         data.phoneNumber || "",             // Phone
         data.childName || "",               // Child Name
         data.childAge || "",                // Child Age
-        data.cityName || "",                // City
+        data.city || data.cityName || "",    // City
         "New",                              // Status
         "",                                 // Assigned Teacher
         ""                                  // Demo Date
       ]);
+
+      // Extra details go in columns J-O, so columns A-I stay exactly as before.
+      // A problem here never stops the lead from being saved (it is already saved).
+      try {
+        saveExtraDetails_(sheet, sheet.getLastRow(), data);
+      } catch (extraError) {
+        console.log("Extra details not saved: " + extraError);
+      }
 
       // Email notification
       try {
@@ -56,7 +64,7 @@ function doPost(e) {
           subject: "New Demo Lead: " +
                    (data.parentName || "New Parent") +
                    " (" +
-                   (data.cityName || "City not provided") +
+                   (data.city || data.cityName || "City not provided") +
                    ")",
 
           body:
@@ -65,7 +73,9 @@ function doPost(e) {
             "Phone: " + (data.phoneNumber || "") + "\n" +
             "Child: " + (data.childName || "") + "\n" +
             "Age: " + (data.childAge || "") + "\n" +
-            "City: " + (data.cityName || "") + "\n\n" +
+            "City: " + (data.city || data.cityName || "") + "\n" +
+            "Course: " + (data.learningGoal || "") + "\n" +
+            "Source: " + (data.leadSource || "") + "\n\n" +
             "Status: New"
         });
       } catch (emailError) {
@@ -148,4 +158,17 @@ function doPost(e) {
       )
       .setMimeType(ContentService.MimeType.JSON);
   }
+}
+
+function saveExtraDetails_(sheet, row, data) {
+  var headers = ["Email", "Country", "Time zone", "Course", "Lead source", "First page"];
+  var head = sheet.getRange(1, 10, 1, headers.length);
+  if (head.getValues()[0].join("") === "") head.setValues([headers]);
+
+  var values = [data.email, data.country, data.timeZone, data.learningGoal,
+                data.leadSource, data.firstPage].map(function (v) {
+    v = String(v || "").slice(0, 200);
+    return /^[=+\-@]/.test(v) ? "'" + v : v;   // stop typed text running as a formula
+  });
+  sheet.getRange(row, 10, 1, values.length).setValues([values]);
 }

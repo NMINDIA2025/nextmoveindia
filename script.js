@@ -219,6 +219,9 @@
 
     const formData = new FormData(form);
     formData.append('formType', 'demo');
+    const source = (window.nmiSource && window.nmiSource()) || {};
+    formData.append('leadSource', source.source || '');
+    formData.append('firstPage', source.page || '');
 
     fetch('https://script.google.com/macros/s/AKfycbx7l_O_wTLCANdUHs3bbd0p_ChBSFQY64PQYDX64fDA3U49ubzlvMDyEYtirORBzpGb7g/exec', {
       method: 'POST',

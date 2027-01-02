@@ -2,6 +2,7 @@
 <html lang="en-IN">
 <head>
   <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V2L6BT1500"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
@@ -108,8 +109,7 @@
   }
   </script>
 
-  <!-- Google AdSense site verification / ad loader -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1013732796405698" crossorigin="anonymous"></script>
+  <script src="/tracking.js" defer></script>
 </head>
 <body itemscope itemtype="https://schema.org/WebPage">
 
@@ -751,8 +751,8 @@
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="childName">Learner's Full Name <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-                <input type="text" id="childName" name="childName" placeholder="e.g. Arjun" required autocomplete="off" />
+                <label for="childName">Learner's Full Name (optional)</label>
+                <input type="text" id="childName" name="childName" placeholder="e.g. Arjun" autocomplete="off" />
               </div>
               <div class="form-group">
                 <label for="childAge">Learner's Age <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
@@ -779,25 +779,25 @@
             </div>
 
             <div class="form-group">
-              <label for="parentEmail">Email Address <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-              <input type="email" id="parentEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
+              <label for="parentEmail">Email Address (optional)</label>
+              <input type="email" id="parentEmail" name="email" placeholder="you@example.com" autocomplete="email" />
             </div>
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="cityName">City <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-                <input type="text" id="cityName" name="city" placeholder="Your city" required autocomplete="address-level2" />
+                <label for="cityName">City (optional)</label>
+                <input type="text" id="cityName" name="city" placeholder="Your city" autocomplete="address-level2" />
               </div>
               <div class="form-group">
-                <label for="countryName">Country <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-                <input type="text" id="countryName" name="country" placeholder="India" required autocomplete="country-name" />
+                <label for="countryName">Country (optional)</label>
+                <input type="text" id="countryName" name="country" placeholder="India" autocomplete="country-name" />
               </div>
             </div>
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="timeZone">Time Zone <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
-                <input type="text" id="timeZone" name="timeZone" placeholder="e.g. IST / GMT+5:30" required />
+                <label for="timeZone">Time Zone (optional)</label>
+                <input type="text" id="timeZone" name="timeZone" placeholder="e.g. IST / GMT+5:30" />
               </div>
               <div class="form-group">
                 <label for="learningGoal">Preferred Course <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
